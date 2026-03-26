@@ -62,7 +62,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Contacto rapido para dejar trazabilidad, programar proxima revision, generar alertas y asignar tareas al cuidador.
+            Registra cambios y define la siguiente accion.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.alerts.map((alert) => (
@@ -93,10 +93,10 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
         {saved ? (
           <Panel className="bg-success-soft">
             <p className="text-sm font-semibold text-success">
-              Seguimiento guardado y sincronizado en la demo.
+              Seguimiento guardado.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Si creaste tarea o alerta, ya deberian aparecer en la vista del cuidador y en la ficha del paciente.
+              La ficha, las tareas y las alertas ya reflejan el cambio.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -156,7 +156,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
       >
         <FormSection
           title="Contacto y cambios"
-          description="Completa el episodio de seguimiento en menos de cuatro minutos."
+          description="Un registro rapido y claro."
         >
           <Select
             value={form.contactType}
@@ -227,7 +227,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Tarea para cuidador"
-          description="Convierte el seguimiento en una accion operativa concreta."
+          description="Solo si hace falta una accion."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -312,7 +312,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Alerta clinica"
-          description="Activa alerta cuando el caso requiera visibilidad inmediata."
+          description="Solo si el caso requiere visibilidad."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -377,9 +377,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">
-              Este episodio puede crear tarea y alerta en un mismo flujo.
-            </p>
+            <p className="text-sm text-muted">Puede crear tarea y alerta.</p>
             <div className="flex flex-wrap gap-3">
               <Button type="submit">Guardar seguimiento</Button>
               <Link

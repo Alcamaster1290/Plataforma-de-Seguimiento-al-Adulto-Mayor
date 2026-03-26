@@ -4,60 +4,59 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/primitives";
+import { useDemoData } from "@/lib/demo-state/store";
 import { getRoleActorOptions } from "@/lib/selectors/queries";
 import { cn } from "@/lib/utils/cn";
-import { useDemoData } from "@/lib/demo-state/store";
 
 type ShellRole = "doctor" | "caregiver" | "patient";
 
-const navigation: Record<
-  ShellRole,
-  Array<{ href: string; label: string; shortLabel: string }>
-> = {
+const navigation: Record<ShellRole, Array<{ href: string; label: string }>> = {
   doctor: [
-    { href: "/doctor/dashboard", label: "Dashboard", shortLabel: "Resumen" },
-    { href: "/doctor/patients", label: "Pacientes", shortLabel: "Pacientes" },
+    { href: "/doctor/dashboard", label: "Dashboard" },
+    { href: "/doctor/patients", label: "Pacientes" },
   ],
   caregiver: [
-    { href: "/caregiver/dashboard", label: "Dashboard", shortLabel: "Hoy" },
-    { href: "/caregiver/tasks", label: "Tareas", shortLabel: "Tareas" },
+    { href: "/caregiver/dashboard", label: "Dashboard" },
+    { href: "/caregiver/tasks", label: "Tareas" },
   ],
   patient: [
-    { href: "/patient/home", label: "Inicio", shortLabel: "Inicio" },
-    {
-      href: "/patient/instructions",
-      label: "Indicaciones",
-      shortLabel: "Indicaciones",
-    },
-    { href: "/patient/report", label: "Reporte rapido", shortLabel: "Reporte" },
+    { href: "/patient/home", label: "Inicio" },
+    { href: "/patient/instructions", label: "Indicaciones" },
+    { href: "/patient/report", label: "Reporte rapido" },
   ],
 };
 
 const roleMeta: Record<
   ShellRole,
-  { title: string; caption: string; tint: string; surface: string }
+  { title: string; heading: string; caption: string; tint: string; surface: string }
 > = {
   doctor: {
-    title: "Medico responsable",
-    caption: "Vision operativa del panel, alertas y continuidad de cuidados.",
+    title: "Medico",
+    heading: "Panel",
+    caption: "Pacientes y alertas.",
     tint: "text-accent-strong",
     surface: "bg-accent-soft",
   },
   caregiver: {
     title: "Cuidador",
-    caption: "Tareas del dia, incidencias y senales que requieren seguimiento.",
+    heading: "Rutina diaria",
+    caption: "Tareas e incidencias.",
     tint: "text-success",
     surface: "bg-success-soft",
   },
   patient: {
     title: "Paciente",
-    caption: "Indicaciones resumidas, medicacion del dia y pedido de ayuda rapido.",
+    heading: "Mi cuidado",
+    caption: "Indicaciones y reporte.",
     tint: "text-warning",
     surface: "bg-warning-soft",
   },
 };
 
-function currentActorId(role: ShellRole, session: ReturnType<typeof useDemoData>["session"]) {
+function currentActorId(
+  role: ShellRole,
+  session: ReturnType<typeof useDemoData>["session"],
+) {
   if (role === "doctor") return session.doctorId;
   if (role === "caregiver") return session.caregiverId;
   return session.patientId;
@@ -79,7 +78,7 @@ export function RoleShell({
   return (
     <div className="app-shell">
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col lg:flex-row">
-        <aside className="border-b border-border bg-white/55 px-4 py-4 backdrop-blur lg:min-h-screen lg:w-[280px] lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
+        <aside className="border-b border-border bg-white/60 px-4 py-4 backdrop-blur lg:min-h-screen lg:w-[292px] lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
           <div className="space-y-6">
             <div className="space-y-3">
               <Link
@@ -91,12 +90,13 @@ export function RoleShell({
               >
                 Demo roles
               </Link>
+
               <div className={cn("rounded-[1.5rem] p-4", meta.surface)}>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                   {meta.title}
                 </p>
                 <h1 className="mt-3 font-display text-3xl leading-tight text-ink">
-                  Plataforma de seguimiento
+                  {meta.heading}
                 </h1>
                 <p className="mt-3 text-sm leading-6 text-muted">{meta.caption}</p>
               </div>

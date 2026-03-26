@@ -58,7 +58,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Confirma tareas, reporta sintomas, registra una medicion simple y deja comentario para el medico.
+            Confirma tareas o reporta una incidencia.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.alarmSignals.map((signal) => (
@@ -72,10 +72,10 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
         {saved ? (
           <Panel className="bg-success-soft">
             <p className="text-sm font-semibold text-success">
-              Registro enviado a la demo local.
+              Registro enviado.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              La incidencia ya aparece en la timeline del paciente y, si la elevaste, como alerta activa.
+              El cambio ya aparece en la ficha del paciente.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -119,7 +119,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
       >
         <FormSection
           title="Tarea e incidencia"
-          description="Marca cumplimiento o registra algo nuevo que el medico deba conocer."
+          description="Cumplimiento o novedad."
         >
           <Select
             value={form.taskId}
@@ -175,7 +175,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Medicion basica"
-          description="Opcional. Registra un valor rapido si ayuda a contextualizar el reporte."
+          description="Opcional."
         >
           <div className="grid gap-4 md:grid-cols-3">
             <Select
@@ -218,7 +218,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Escalamiento"
-          description="Activa una alerta si consideras que el medico debe revisar el caso pronto."
+          description="Activalo solo si hay prioridad."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -249,9 +249,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
 
         <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">
-              El reporte actualiza timeline, tareas y alertas del MVP.
-            </p>
+            <p className="text-sm text-muted">Guarda y actualiza la ficha.</p>
             <div className="flex flex-wrap gap-3">
               <Button type="submit">Guardar registro</Button>
               <Link

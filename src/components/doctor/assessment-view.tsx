@@ -57,7 +57,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
             </p>
             <h2 className="font-display text-4xl text-ink">{profile.patientName}</h2>
             <p className="text-sm leading-6 text-muted">
-              Formulario compacto para actualizar situacion clinica, funcional y plan de seguimiento sin burocracia innecesaria.
+              Actualiza riesgo, dependencia y plan.
             </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
@@ -123,7 +123,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
       >
         <FormSection
           title="Datos generales"
-          description="Define tipo de valoracion, fecha y resumen clinico actual."
+          description="Tipo, fecha y sintesis."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Select
@@ -164,7 +164,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Valoracion geriatrica compacta"
-          description="Bloques clinicamente utiles para el MVP sin formularios gigantes."
+          description="Solo lo esencial para decidir."
         >
           <Textarea
             value={form.functionalDependency}
@@ -232,7 +232,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Plan de seguimiento"
-          description="Actualiza estratificacion y frecuencia operativa del seguimiento."
+          description="Riesgo, frecuencia y proxima revision."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Select
@@ -294,9 +294,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
         <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">
-              El registro actualiza la ficha longitudinal y deja la proxima revision programada.
-            </p>
+            <p className="text-sm text-muted">Guarda y actualiza la ficha.</p>
             <div className="flex flex-wrap gap-3">
               <Button type="submit">Guardar valoracion</Button>
               <Link

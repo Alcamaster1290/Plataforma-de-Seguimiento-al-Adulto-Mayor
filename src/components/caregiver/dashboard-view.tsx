@@ -2,7 +2,12 @@
 
 import Link from "next/link";
 import { AlertList, TaskList } from "@/components/shared/patient-widgets";
-import { EmptyState, LoadingPanel, Panel, StatCard } from "@/components/ui/primitives";
+import {
+  EmptyState,
+  LoadingPanel,
+  Panel,
+  StatCard,
+} from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getCaregiverDashboardData } from "@/lib/selectors/queries";
 import { formatDateTime, relativeLabel } from "@/lib/utils/format";
@@ -10,9 +15,7 @@ import { formatDateTime, relativeLabel } from "@/lib/utils/format";
 export function CaregiverDashboardView() {
   const { state, session, hydrated } = useDemoData();
   const caregiverId = session.caregiverId ?? state.caregivers[0]?.id;
-  const dashboard = caregiverId
-    ? getCaregiverDashboardData(state, caregiverId)
-    : undefined;
+  const dashboard = caregiverId ? getCaregiverDashboardData(state, caregiverId) : undefined;
 
   if (!hydrated) return <LoadingPanel />;
 
@@ -34,7 +37,7 @@ export function CaregiverDashboardView() {
           </p>
           <h2 className="font-display text-4xl text-ink">{dashboard.caregiverName}</h2>
           <p className="text-sm leading-6 text-muted">
-            Tareas de hoy, alertas nuevas, proximas acciones y medicacion a reforzar.
+            Tareas, alertas y recordatorios de hoy.
           </p>
         </div>
       </Panel>
@@ -43,25 +46,25 @@ export function CaregiverDashboardView() {
         <StatCard
           label="Pacientes a cargo"
           value={dashboard.patientCount}
-          detail="Personas con seguimiento activo"
+          detail="A tu cargo"
           tone="success"
         />
         <StatCard
           label="Tareas de hoy"
           value={dashboard.todayTasks.length}
-          detail="Pendientes por ejecutar"
+          detail="Pendientes"
           tone="accent"
         />
         <StatCard
           label="Alertas nuevas"
           value={dashboard.alerts.length}
-          detail="Casos que requieren vigilancia"
+          detail="Por revisar"
           tone="danger"
         />
         <StatCard
           label="Recordatorios"
           value={dashboard.reminders.length}
-          detail="Medicacion e indicaciones resumidas"
+          detail="Medicacion y avisos"
           tone="warning"
         />
       </section>
@@ -78,6 +81,7 @@ export function CaregiverDashboardView() {
               actionHref={(item) => `/caregiver/report/${item.patientId}`}
             />
           </div>
+
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
               Alertas nuevas
@@ -100,12 +104,10 @@ export function CaregiverDashboardView() {
                 >
                   <p className="font-semibold text-ink">{patient.patientName}</p>
                   <p className="mt-1 text-sm text-muted">
-                    Proxima revision: {relativeLabel(patient.nextReviewAt)} ·{" "}
+                    Proxima revision: {relativeLabel(patient.nextReviewAt)} /{" "}
                     {formatDateTime(patient.nextReviewAt)}
                   </p>
-                  <p className="mt-3 text-sm leading-6 text-muted">
-                    {patient.carePlanSummary}
-                  </p>
+                  <p className="mt-3 text-sm leading-6 text-muted">{patient.carePlanSummary}</p>
                 </Link>
               ))}
             </div>
@@ -113,7 +115,7 @@ export function CaregiverDashboardView() {
 
           <Panel>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Medicacion o recordatorios
+              Medicacion y recordatorios
             </p>
             {dashboard.reminders.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Sin recordatorios activos.</p>
@@ -126,7 +128,7 @@ export function CaregiverDashboardView() {
                   >
                     <p className="font-semibold text-ink">{item.patientName}</p>
                     <p className="mt-1 text-sm text-muted">
-                      {item.medication} · {item.schedule}
+                      {item.medication} / {item.schedule}
                     </p>
                   </div>
                 ))}

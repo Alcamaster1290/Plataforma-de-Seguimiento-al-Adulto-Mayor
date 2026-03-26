@@ -2,10 +2,22 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Badge, EmptyState, Input, LoadingPanel, Panel, Select, buttonStyles } from "@/components/ui/primitives";
+import {
+  Badge,
+  EmptyState,
+  Input,
+  LoadingPanel,
+  Panel,
+  Select,
+  buttonStyles,
+} from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
-import { getDoctorPatientList, getFilterOptions, type PatientListFilters } from "@/lib/selectors/queries";
+import {
+  getDoctorPatientList,
+  getFilterOptions,
+  type PatientListFilters,
+} from "@/lib/selectors/queries";
 import { formatDateTime, relativeLabel } from "@/lib/utils/format";
 
 const initialFilters: PatientListFilters = {
@@ -50,17 +62,15 @@ export function DoctorPatientsView() {
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
               Cartera de pacientes
             </p>
-            <h2 className="font-display text-4xl text-ink">Lista operativa del panel</h2>
+            <h2 className="font-display text-4xl text-ink">Cartera activa</h2>
             <p className="max-w-3xl text-sm leading-6 text-muted">
-              Busca por nombre o distrito y filtra por riesgo, dependencia, cuidador,
-              ultima atencion y estado operativo.
+              Busca y filtra tu cartera.
             </p>
           </div>
+
           <div className="rounded-[1.4rem] bg-white/70 px-5 py-4">
             <p className="text-sm font-semibold text-ink">{patients.length} pacientes visibles</p>
-            <p className="mt-1 text-sm text-muted">
-              Ajusta los filtros para priorizar tu jornada.
-            </p>
+            <p className="mt-1 text-sm text-muted">Filtra por riesgo, cuidador o distrito.</p>
           </div>
         </div>
       </Panel>
@@ -72,8 +82,9 @@ export function DoctorPatientsView() {
             onChange={(event) =>
               setFilters((current) => ({ ...current, search: event.target.value }))
             }
-            placeholder="Buscar por paciente, distrito o cuidador"
+            placeholder="Buscar paciente, distrito o cuidador"
           />
+
           <Select
             value={filters.risk}
             onChange={(event) =>
@@ -90,6 +101,7 @@ export function DoctorPatientsView() {
               </option>
             ))}
           </Select>
+
           <Select
             value={filters.dependency}
             onChange={(event) =>
@@ -106,6 +118,7 @@ export function DoctorPatientsView() {
               </option>
             ))}
           </Select>
+
           <Select
             value={filters.district}
             onChange={(event) =>
@@ -122,6 +135,7 @@ export function DoctorPatientsView() {
               </option>
             ))}
           </Select>
+
           <Select
             value={filters.caregiverId}
             onChange={(event) =>
@@ -138,6 +152,7 @@ export function DoctorPatientsView() {
               </option>
             ))}
           </Select>
+
           <Select
             value={filters.status}
             onChange={(event) =>
@@ -152,6 +167,7 @@ export function DoctorPatientsView() {
             <option value="overdue">Seguimiento vencido</option>
             <option value="stable">Estables</option>
           </Select>
+
           <Select
             value={filters.lastAttention}
             onChange={(event) =>
@@ -165,6 +181,7 @@ export function DoctorPatientsView() {
             <option value="7d">Ultimos 7 dias</option>
             <option value="30d">Ultimos 30 dias</option>
           </Select>
+
           <button
             type="button"
             onClick={() => setFilters(initialFilters)}
@@ -178,7 +195,7 @@ export function DoctorPatientsView() {
       {patients.length === 0 ? (
         <EmptyState
           title="No hay pacientes con esos filtros"
-          description="Prueba quitando algun filtro o limpiando la busqueda para ver toda la cartera."
+          description="Prueba con menos filtros."
         />
       ) : (
         <>
@@ -198,15 +215,26 @@ export function DoctorPatientsView() {
               </thead>
               <tbody>
                 {patients.map((patient) => (
-                  <tr key={patient.id} className="border-b border-border/70 align-top last:border-b-0">
+                  <tr
+                    key={patient.id}
+                    className="border-b border-border/70 align-top last:border-b-0"
+                  >
                     <td className="py-4">
                       <p className="font-semibold text-ink">{patient.fullName}</p>
                       <p className="text-sm text-muted">
-                        {patient.age} anos · {patient.district}
+                        {patient.age} anos / {patient.district}
                       </p>
                     </td>
                     <td className="py-4">
-                      <Badge tone={patient.riskLevel === "critical" || patient.riskLevel === "high" ? "danger" : patient.riskLevel === "medium" ? "warning" : "success"}>
+                      <Badge
+                        tone={
+                          patient.riskLevel === "critical" || patient.riskLevel === "high"
+                            ? "danger"
+                            : patient.riskLevel === "medium"
+                              ? "warning"
+                              : "success"
+                        }
+                      >
                         {riskLabels[patient.riskLevel]}
                       </Badge>
                     </td>
@@ -223,7 +251,15 @@ export function DoctorPatientsView() {
                       {formatDateTime(patient.nextReviewAt)}
                     </td>
                     <td className="py-4">
-                      <Badge tone={patient.statusLabel === "Estable" ? "success" : patient.statusLabel === "Con alerta" ? "danger" : "warning"}>
+                      <Badge
+                        tone={
+                          patient.statusLabel === "Estable"
+                            ? "success"
+                            : patient.statusLabel === "Con alerta"
+                              ? "danger"
+                              : "warning"
+                        }
+                      >
                         {patient.statusLabel}
                       </Badge>
                     </td>
@@ -246,30 +282,49 @@ export function DoctorPatientsView() {
               <Panel key={patient.id}>
                 <div className="space-y-4">
                   <div className="flex flex-wrap items-center gap-2">
-                    <Badge tone={patient.riskLevel === "critical" || patient.riskLevel === "high" ? "danger" : patient.riskLevel === "medium" ? "warning" : "success"}>
+                    <Badge
+                      tone={
+                        patient.riskLevel === "critical" || patient.riskLevel === "high"
+                          ? "danger"
+                          : patient.riskLevel === "medium"
+                            ? "warning"
+                            : "success"
+                      }
+                    >
                       {riskLabels[patient.riskLevel]}
                     </Badge>
                     <Badge tone="neutral">
                       {dependencyLabels[patient.dependencyLevel]}
                     </Badge>
-                    <Badge tone={patient.statusLabel === "Estable" ? "success" : patient.statusLabel === "Con alerta" ? "danger" : "warning"}>
+                    <Badge
+                      tone={
+                        patient.statusLabel === "Estable"
+                          ? "success"
+                          : patient.statusLabel === "Con alerta"
+                            ? "danger"
+                            : "warning"
+                      }
+                    >
                       {patient.statusLabel}
                     </Badge>
                   </div>
+
                   <div>
                     <h3 className="text-lg font-semibold text-ink">{patient.fullName}</h3>
                     <p className="text-sm text-muted">
-                      {patient.age} anos · {patient.district}
+                      {patient.age} anos / {patient.district}
                     </p>
                   </div>
+
                   <div className="space-y-1 text-sm text-muted">
                     <p>Cuidadores: {patient.caregiverNames.join(", ")}</p>
                     <p>Ultima atencion: {formatDateTime(patient.lastReviewAt)}</p>
                     <p>
-                      Proxima revision: {relativeLabel(patient.nextReviewAt)} ·{" "}
+                      Proxima revision: {relativeLabel(patient.nextReviewAt)} /{" "}
                       {formatDateTime(patient.nextReviewAt)}
                     </p>
                   </div>
+
                   <Link
                     href={`/doctor/patients/${patient.id}`}
                     className={buttonStyles({ tone: "primary" })}

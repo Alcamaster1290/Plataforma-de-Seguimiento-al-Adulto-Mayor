@@ -8,7 +8,7 @@ export function FormSection({
   children,
 }: {
   title: string;
-  description: string;
+  description?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
@@ -21,7 +21,9 @@ export function FormSection({
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <h3 className="text-base font-semibold text-ink">{title}</h3>
-            <p className="text-sm leading-6 text-muted">{description}</p>
+            {description ? (
+              <p className="text-sm leading-6 text-muted">{description}</p>
+            ) : null}
           </div>
           <span
             className={cn(

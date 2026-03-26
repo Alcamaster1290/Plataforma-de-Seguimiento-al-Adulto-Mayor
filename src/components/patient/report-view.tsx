@@ -38,7 +38,7 @@ export function PatientReportView() {
         </p>
         <h2 className="mt-3 font-display text-4xl text-ink">Como me siento hoy</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Responde en menos de un minuto para que el equipo pueda seguir tu estado.
+          Responde en menos de un minuto.
         </p>
       </Panel>
 
@@ -107,7 +107,7 @@ export function PatientReportView() {
               Reporte enviado correctamente.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Si marcaste que te sientes mal, el sistema genera una alerta visible para el medico.
+              Si marcaste malestar, el medico lo vera como alerta.
             </p>
             <Link
               href="/patient/home"

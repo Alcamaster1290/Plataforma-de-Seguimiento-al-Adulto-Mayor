@@ -36,13 +36,13 @@ export function PatientInstructionsView() {
         </p>
         <div className="mt-4 space-y-3">
           <div className="rounded-[1.15rem] bg-white/80 px-4 py-3 text-sm leading-6 text-muted">
-            Mantener horario de medicacion segun la lista del dia.
+            Mantener el horario de medicacion.
           </div>
           <div className="rounded-[1.15rem] bg-white/80 px-4 py-3 text-sm leading-6 text-muted">
-            Avisar si aparece algun sintoma nuevo o si te sientes peor.
+            Avisar si aparece un sintoma nuevo.
           </div>
           <div className="rounded-[1.15rem] bg-white/80 px-4 py-3 text-sm leading-6 text-muted">
-            Conservar hidratacion y descanso segun indicaciones del medico.
+            Mantener hidratacion y descanso.
           </div>
         </div>
       </Panel>

@@ -76,7 +76,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "surface-shadow rounded-[1.65rem] border border-border bg-surface p-5 md:p-6",
+        "surface-shadow rounded-[1.7rem] border border-border bg-surface p-5 md:p-6",
         className,
       )}
     >
@@ -174,7 +174,7 @@ export function StatCard({
 }: {
   label: string;
   value: string | number;
-  detail: string;
+  detail?: string;
   tone?: "accent" | "warning" | "danger" | "success";
 }) {
   const tones = {
@@ -190,7 +190,7 @@ export function StatCard({
         {label}
       </p>
       <p className="mt-4 font-display text-4xl font-semibold text-ink">{value}</p>
-      <p className="mt-2 text-sm text-muted">{detail}</p>
+      {detail ? <p className="mt-2 text-sm leading-6 text-muted">{detail}</p> : null}
     </Panel>
   );
 }
@@ -207,12 +207,9 @@ export function EmptyState({
   return (
     <Panel className="border-dashed bg-transparent">
       <div className="flex flex-col gap-3">
-        <p className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-          Sin actividad relevante
-        </p>
         <div className="space-y-2">
           <h3 className="font-display text-2xl text-ink">{title}</h3>
-          <p className="max-w-xl text-sm leading-6 text-muted">{description}</p>
+          <p className="max-w-md text-sm leading-6 text-muted">{description}</p>
         </div>
         {action}
       </div>

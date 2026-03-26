@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { AlertList, TimelineList } from "@/components/shared/patient-widgets";
-import { Badge, EmptyState, LoadingPanel, Panel, StatCard, buttonStyles } from "@/components/ui/primitives";
+import {
+  Badge,
+  EmptyState,
+  LoadingPanel,
+  Panel,
+  StatCard,
+  buttonStyles,
+} from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getDoctorDashboardData } from "@/lib/selectors/queries";
@@ -56,8 +63,7 @@ export function DoctorDashboardView() {
               </h2>
             </div>
             <p className="max-w-2xl text-sm leading-7 text-muted">
-              Vista operativa para priorizar pacientes que requieren atencion hoy,
-              alertas abiertas, seguimientos vencidos y cambios recientes del panel.
+              Casos, alertas y vencimientos de hoy.
             </p>
           </div>
         </Panel>
@@ -65,15 +71,13 @@ export function DoctorDashboardView() {
         <Panel className="bg-white/80">
           <div className="space-y-4">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Capacidad comercial inicial
+              Plan base
             </p>
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="font-display text-5xl text-ink">
-                  {dashboard.activePatients}
-                </p>
+                <p className="font-display text-5xl text-ink">{dashboard.activePatients}</p>
                 <p className="mt-2 text-sm text-muted">
-                  pacientes activos sobre un plan base de {dashboard.panelLimit}
+                  sobre un tope comercial de {dashboard.panelLimit}
                 </p>
               </div>
               <Badge tone="accent">Preparado para escalar</Badge>
@@ -86,25 +90,25 @@ export function DoctorDashboardView() {
         <StatCard
           label="Pacientes activos"
           value={dashboard.activePatients}
-          detail="Cartera longitudinal del medico"
+          detail="Panel activo"
           tone="accent"
         />
         <StatCard
           label="Alertas abiertas"
           value={dashboard.openAlerts}
-          detail="Pacientes con accion clinica sugerida"
+          detail="Con accion sugerida"
           tone="danger"
         />
         <StatCard
           label="Seguimientos vencidos"
           value={dashboard.overdueFollowUps}
-          detail="Requieren contacto o reprogramacion"
+          detail="Para contactar"
           tone="warning"
         />
         <StatCard
           label="Tareas pendientes"
           value={dashboard.pendingTasks}
-          detail="Pendientes en red de cuidadores"
+          detail="En cuidadores"
           tone="success"
         />
       </section>
@@ -116,15 +120,10 @@ export function DoctorDashboardView() {
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                 Pacientes priorizados
               </p>
-              <h3 className="mt-2 font-display text-3xl text-ink">
-                Que requiere atencion hoy
-              </h3>
+              <h3 className="mt-2 font-display text-3xl text-ink">Prioridad de hoy</h3>
             </div>
-            <Link
-              href="/doctor/patients"
-              className={buttonStyles({ tone: "secondary" })}
-            >
-              Ver cartera completa
+            <Link href="/doctor/patients" className={buttonStyles({ tone: "secondary" })}>
+              Ver cartera
             </Link>
           </div>
 
@@ -144,22 +143,23 @@ export function DoctorDashboardView() {
                       <Badge tone="danger">{patient.openAlertCount} alertas</Badge>
                     ) : null}
                   </div>
+
                   <div>
-                    <h4 className="text-lg font-semibold text-ink">
-                      {patient.fullName}
-                    </h4>
+                    <h4 className="text-lg font-semibold text-ink">{patient.fullName}</h4>
                     <p className="text-sm text-muted">
-                      {patient.age} anos · {patient.district} · {patient.statusLabel}
+                      {patient.age} anos / {patient.district} / {patient.statusLabel}
                     </p>
                   </div>
+
                   <div className="text-sm leading-6 text-muted">
                     <p>Cuidadores: {patient.caregiverNames.join(", ")}</p>
                     <p>
-                      Ultima atencion: {formatDateTime(patient.lastReviewAt)} · Proxima:{" "}
+                      Ultimo contacto: {formatDateTime(patient.lastReviewAt)} / Proxima revision:{" "}
                       {relativeLabel(patient.nextReviewAt)}
                     </p>
                   </div>
                 </div>
+
                 <div className="flex flex-col justify-between gap-3 md:items-end">
                   <Link
                     href={`/doctor/patients/${patient.id}`}
@@ -215,7 +215,7 @@ export function DoctorDashboardView() {
 
       <section>
         <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Que cambio recientemente
+          Cambios recientes
         </p>
         <TimelineList items={dashboard.recentChanges} />
       </section>

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
-import "./globals.css";
 import { AppProviders } from "@/components/layout/app-providers";
+import "./globals.css";
 
 const sourceSans = Source_Sans_3({
   variable: "--font-source-sans",
@@ -16,8 +16,7 @@ const sourceSerif = Source_Serif_4({
 
 export const metadata: Metadata = {
   title: "Plataforma de Seguimiento del Adulto Mayor",
-  description:
-    "MVP de continuidad de cuidados para seguimiento longitudinal del adulto mayor entre hogar, cuidador y medico responsable.",
+  description: "MVP de continuidad de cuidados para seguimiento del adulto mayor.",
 };
 
 export default function RootLayout({

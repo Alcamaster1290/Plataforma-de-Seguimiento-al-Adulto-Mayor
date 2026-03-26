@@ -27,10 +27,8 @@ export function CaregiverTasksView() {
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-success">
           Tareas del cuidador
         </p>
-        <h2 className="mt-3 font-display text-4xl text-ink">Cola operativa</h2>
-        <p className="mt-3 text-sm leading-6 text-muted">
-          Lista accionable de pendientes y completadas para el perfil demo actual.
-        </p>
+        <h2 className="mt-3 font-display text-4xl text-ink">Tareas del dia</h2>
+        <p className="mt-3 text-sm leading-6 text-muted">Pendientes y recientes.</p>
       </Panel>
 
       <TaskList

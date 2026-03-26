@@ -2,9 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { getRoleActorOptions } from "@/lib/selectors/queries";
-import { useDemoData } from "@/lib/demo-state/store";
 import { Button, Panel } from "@/components/ui/primitives";
+import { useDemoData } from "@/lib/demo-state/store";
+import { getRoleActorOptions } from "@/lib/selectors/queries";
 
 function EntryCard({
   eyebrow,
@@ -18,18 +18,45 @@ function EntryCard({
   children: ReactNode;
 }) {
   return (
-    <Panel className="h-full">
-      <div className="space-y-4">
+    <Panel className="h-full overflow-hidden bg-gradient-to-br from-white to-surface-strong/70">
+      <div className="space-y-5">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
           {eyebrow}
         </p>
-        <div className="space-y-2">
+        <div className="space-y-3">
           <h2 className="font-display text-3xl leading-tight text-ink">{title}</h2>
-          <p className="text-sm leading-6 text-muted">{description}</p>
+          <p className="max-w-sm text-sm leading-6 text-muted">{description}</p>
         </div>
         {children}
       </div>
     </Panel>
+  );
+}
+
+function RoleButton({
+  label,
+  onClick,
+  hoverClassName,
+  pillClassName,
+}: {
+  label: string;
+  onClick: () => void;
+  hoverClassName: string;
+  pillClassName: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`group flex w-full items-center justify-between rounded-[1.2rem] border border-border bg-white px-4 py-3 text-left shadow-[0_16px_24px_-24px_rgba(24,41,58,0.7)] transition hover:-translate-y-px ${hoverClassName}`}
+    >
+      <span className="font-semibold text-ink">{label}</span>
+      <span
+        className={`rounded-full bg-ink px-3 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-white transition ${pillClassName}`}
+      >
+        Entrar
+      </span>
+    </button>
   );
 }
 
@@ -45,15 +72,14 @@ export function DemoEntry() {
       <section className="grid gap-6 rounded-[2rem] border border-border bg-white/65 p-6 surface-shadow md:p-8 xl:grid-cols-[1.15fr_0.85fr]">
         <div className="space-y-5">
           <p className="text-xs font-semibold uppercase tracking-[0.18em] text-accent-strong">
-            Healthtech B2B2C · piloto comercial
+            Healthtech B2B2C / piloto comercial
           </p>
           <div className="space-y-4">
             <h1 className="max-w-4xl font-display text-5xl leading-[0.95] text-ink md:text-6xl">
-              Seguimiento estructurado del adulto mayor entre hogar, cuidador y medico responsable.
+              Continuidad de cuidados para el adulto mayor.
             </h1>
             <p className="max-w-2xl text-base leading-7 text-muted">
-              Este MVP demuestra continuidad de cuidados, monitoreo domiciliario,
-              tareas operativas y alertas compartidas sin depender de backend externo.
+              Pacientes, alertas, tareas y reportes por rol.
             </p>
           </div>
         </div>
@@ -61,31 +87,32 @@ export function DemoEntry() {
         <div className="grid gap-4 rounded-[1.75rem] border border-border bg-surface p-5">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Flujo minimo demostrable
+              Demo navegable
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Medico revisa panel, abre ficha, registra seguimiento y crea tarea.
-              Cuidador confirma tarea o incidencia. Paciente consulta indicaciones y reporta estado.
+              Medico prioriza. Cuidador ejecuta. Paciente reporta.
             </p>
           </div>
+
           <div className="grid gap-3 md:grid-cols-2">
             <div className="rounded-[1.25rem] bg-accent-soft p-4">
               <p className="text-sm font-semibold text-accent-strong">1 medico</p>
-              <p className="mt-1 text-sm text-muted">Panel inicial con tope comercial de 30 pacientes.</p>
+              <p className="mt-1 text-sm text-muted">Panel base de hasta 30 pacientes.</p>
             </div>
             <div className="rounded-[1.25rem] bg-danger-soft p-4">
               <p className="text-sm font-semibold text-danger">4 alertas abiertas</p>
-              <p className="mt-1 text-sm text-muted">Pacientes con riesgo alto y seguimientos vencidos.</p>
+              <p className="mt-1 text-sm text-muted">Casos con accion sugerida.</p>
             </div>
             <div className="rounded-[1.25rem] bg-success-soft p-4">
-              <p className="text-sm font-semibold text-success">8 pacientes vivos</p>
-              <p className="mt-1 text-sm text-muted">Comorbilidades, medicacion activa y timeline longitudinal.</p>
+              <p className="text-sm font-semibold text-success">8 pacientes activos</p>
+              <p className="mt-1 text-sm text-muted">Con tareas, medicacion y trazabilidad.</p>
             </div>
             <div className="rounded-[1.25rem] bg-warning-soft p-4">
-              <p className="text-sm font-semibold text-warning">Tareas persistentes</p>
-              <p className="mt-1 text-sm text-muted">El estado demo se mantiene entre refresh con localStorage.</p>
+              <p className="text-sm font-semibold text-warning">Persistencia local</p>
+              <p className="mt-1 text-sm text-muted">El estado se conserva entre refresh.</p>
             </div>
           </div>
+
           <Button tone="secondary" onClick={resetDemoState}>
             Reiniciar demo local
           </Button>
@@ -96,24 +123,20 @@ export function DemoEntry() {
         <EntryCard
           eyebrow="Rol 1"
           title="Medico"
-          description="Panel desktop con cartera de pacientes, alertas, vencimientos y acceso rapido a valoracion y seguimiento."
+          description="Cartera, alertas y decisiones del dia."
         >
           <div className="space-y-3">
             {doctors.map((doctor) => (
-              <button
+              <RoleButton
                 key={doctor.id}
-                type="button"
+                label={doctor.label}
+                hoverClassName="hover:border-accent hover:bg-accent-soft"
+                pillClassName="group-hover:bg-accent-strong"
                 onClick={() => {
                   setActor("doctor", doctor.id);
                   router.push("/doctor/dashboard");
                 }}
-                className="flex w-full items-center justify-between rounded-[1.1rem] border border-border bg-white px-4 py-3 text-left transition hover:border-accent hover:bg-accent-soft"
-              >
-                <span className="font-semibold text-ink">{doctor.label}</span>
-                <span className="text-xs uppercase tracking-[0.14em] text-muted">
-                  Entrar
-                </span>
-              </button>
+              />
             ))}
           </div>
         </EntryCard>
@@ -121,24 +144,20 @@ export function DemoEntry() {
         <EntryCard
           eyebrow="Rol 2"
           title="Cuidador"
-          description="Experiencia mobile-first centrada en tareas del dia, incidencias, mediciones basicas y senales de alarma."
+          description="Tareas, incidencias y mediciones."
         >
           <div className="space-y-3">
             {caregivers.slice(0, 4).map((caregiver) => (
-              <button
+              <RoleButton
                 key={caregiver.id}
-                type="button"
+                label={caregiver.label}
+                hoverClassName="hover:border-success hover:bg-success-soft"
+                pillClassName="group-hover:bg-success"
                 onClick={() => {
                   setActor("caregiver", caregiver.id);
                   router.push("/caregiver/dashboard");
                 }}
-                className="flex w-full items-center justify-between rounded-[1.1rem] border border-border bg-white px-4 py-3 text-left transition hover:border-success hover:bg-success-soft"
-              >
-                <span className="font-semibold text-ink">{caregiver.label}</span>
-                <span className="text-xs uppercase tracking-[0.14em] text-muted">
-                  Entrar
-                </span>
-              </button>
+              />
             ))}
           </div>
         </EntryCard>
@@ -146,24 +165,20 @@ export function DemoEntry() {
         <EntryCard
           eyebrow="Rol 3"
           title="Paciente"
-          description="Interfaz mas simple del producto: proximas revisiones, indicaciones resumidas, medicacion del dia y boton de ayuda."
+          description="Indicaciones, medicacion y reporte rapido."
         >
           <div className="space-y-3">
             {patients.slice(0, 5).map((patient) => (
-              <button
+              <RoleButton
                 key={patient.id}
-                type="button"
+                label={patient.label}
+                hoverClassName="hover:border-warning hover:bg-warning-soft"
+                pillClassName="group-hover:bg-warning"
                 onClick={() => {
                   setActor("patient", patient.id);
                   router.push("/patient/home");
                 }}
-                className="flex w-full items-center justify-between rounded-[1.1rem] border border-border bg-white px-4 py-3 text-left transition hover:border-warning hover:bg-warning-soft"
-              >
-                <span className="font-semibold text-ink">{patient.label}</span>
-                <span className="text-xs uppercase tracking-[0.14em] text-muted">
-                  Entrar
-                </span>
-              </button>
+              />
             ))}
           </div>
         </EntryCard>

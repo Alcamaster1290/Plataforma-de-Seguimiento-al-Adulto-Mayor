@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, EmptyState, LoadingPanel, Panel, buttonStyles } from "@/components/ui/primitives";
+import {
+  Badge,
+  EmptyState,
+  LoadingPanel,
+  Panel,
+  buttonStyles,
+} from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientHomeData } from "@/lib/selectors/queries";
 import { formatDateTime, formatPhone, relativeLabel } from "@/lib/utils/format";
@@ -31,7 +37,7 @@ export function PatientHomeView() {
           </p>
           <h2 className="font-display text-4xl text-ink">{home.patientName}</h2>
           <p className="text-sm leading-6 text-muted">
-            Tu proxima revision es {relativeLabel(home.nextReviewAt).toLowerCase()}.
+            Revision {relativeLabel(home.nextReviewAt).toLowerCase()}.
           </p>
         </div>
       </Panel>
@@ -58,7 +64,7 @@ export function PatientHomeView() {
             >
               <p className="font-semibold text-ink">{item.medication}</p>
               <p className="mt-1 text-sm text-muted">
-                {item.dosage} · {item.schedule}
+                {item.dosage} / {item.schedule}
               </p>
             </div>
           ))}
@@ -67,7 +73,7 @@ export function PatientHomeView() {
 
       <Panel>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Indicaciones resumidas
+          Plan de hoy
         </p>
         <p className="mt-4 text-sm leading-6 text-muted">{home.carePlanSummary}</p>
         <div className="mt-4 flex flex-wrap gap-2">
@@ -84,14 +90,13 @@ export function PatientHomeView() {
           Necesito ayuda
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">
-          Contacta a {home.helpContact.doctorName} al {formatPhone(home.helpContact.doctorPhone)}
-          {home.helpContact.caregiverName ? ` o avisa a ${home.helpContact.caregiverName}.` : "."}
+          Llama a {home.helpContact.doctorName} al {formatPhone(home.helpContact.doctorPhone)}
+          {home.helpContact.caregiverName
+            ? ` o avisa a ${home.helpContact.caregiverName}.`
+            : "."}
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <Link
-            href="/patient/report"
-            className={buttonStyles({ tone: "primary" })}
-          >
+          <Link href="/patient/report" className={buttonStyles({ tone: "primary" })}>
             Enviar reporte rapido
           </Link>
           <Link

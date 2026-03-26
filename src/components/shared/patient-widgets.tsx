@@ -12,7 +12,7 @@ import { Badge, EmptyState, Panel } from "@/components/ui/primitives";
 export function TimelineList({
   items,
   emptyTitle = "Aun no hay eventos",
-  emptyDescription = "Cuando se registren seguimientos, tareas o alertas apareceran en esta linea de tiempo.",
+  emptyDescription = "Ultimos registros aqui.",
 }: {
   items: TimelineEntry[];
   emptyTitle?: string;
@@ -64,7 +64,7 @@ export function MedicationList({
     return (
       <EmptyState
         title="Sin medicacion activa"
-        description="El plan actual aun no incluye medicamentos activos registrados."
+        description="Todavia no hay medicamentos activos."
       />
     );
   }
@@ -109,7 +109,7 @@ export function MeasurementGrid({
     return (
       <EmptyState
         title="Sin mediciones recientes"
-        description="Cuando cuidador o paciente registren valores apareceran aqui."
+        description="Nuevos valores aqui."
       />
     );
   }
@@ -141,7 +141,7 @@ export function AlertList({ items }: { items: AlertSummary[] }) {
     return (
       <EmptyState
         title="Sin alertas abiertas"
-        description="La red operativa no tiene alertas activas para este segmento."
+        description="No hay alertas activas."
       />
     );
   }
@@ -182,7 +182,7 @@ export function TaskList({
     return (
       <EmptyState
         title="No hay tareas pendientes"
-        description="Las tareas creadas por el medico o por la coordinacion apareceran aqui."
+        description="Las nuevas tareas iran aqui."
       />
     );
   }

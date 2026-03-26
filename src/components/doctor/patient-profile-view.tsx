@@ -44,13 +44,13 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               <h2 className="mt-3 font-display text-5xl leading-tight text-ink">
                 {profile.patientName}
               </h2>
-              <p className="mt-3 text-sm leading-6 text-muted">
-                {profile.age} anos · {profile.district} · {profile.address}
-              </p>
-            </div>
-            <p className="max-w-3xl text-sm leading-7 text-muted">
-              {profile.baselineStatus}
+            <p className="mt-3 text-sm leading-6 text-muted">
+              {profile.age} anos · {profile.district} · {profile.address}
             </p>
+          </div>
+          <p className="max-w-3xl text-sm leading-7 text-muted">
+            {profile.baselineStatus}
+          </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
@@ -225,7 +225,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
             <TimelineList
               items={profile.recentIncidents}
               emptyTitle="Sin incidencias recientes"
-              emptyDescription="El paciente no tiene incidencias abiertas registradas."
+              emptyDescription="Sin incidencias abiertas."
             />
           </div>
         </div>
