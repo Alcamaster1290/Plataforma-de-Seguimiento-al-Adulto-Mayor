@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertList, MeasurementGrid, MedicationList, TimelineList } from "@/components/shared/patient-widgets";
-import { Badge, EmptyState, LoadingPanel, Panel } from "@/components/ui/primitives";
+import { Badge, EmptyState, LoadingPanel, Panel, buttonStyles } from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView } from "@/lib/selectors/queries";
@@ -62,13 +62,13 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href={`/doctor/assessments/${profile.patientId}`}
-                  className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                  className={buttonStyles({ tone: "primary" })}
                 >
                   Valorar
                 </Link>
                 <Link
                   href={`/doctor/follow-up/${profile.patientId}`}
-                  className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent hover:bg-white"
+                  className={buttonStyles({ tone: "secondary" })}
                 >
                   Seguimiento
                 </Link>

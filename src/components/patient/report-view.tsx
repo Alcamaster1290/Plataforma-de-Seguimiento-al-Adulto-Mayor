@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button, EmptyState, LoadingPanel, Panel, Textarea } from "@/components/ui/primitives";
+import { Button, EmptyState, LoadingPanel, Panel, Textarea, buttonStyles } from "@/components/ui/primitives";
 import { wellbeingLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientHomeData } from "@/lib/selectors/queries";
@@ -111,7 +111,7 @@ export function PatientReportView() {
             </p>
             <Link
               href="/patient/home"
-              className="mt-4 inline-flex rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              className={`mt-4 ${buttonStyles({ tone: "primary" })}`}
             >
               Volver al inicio
             </Link>

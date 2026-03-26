@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, EmptyState, LoadingPanel, Panel } from "@/components/ui/primitives";
+import { Badge, EmptyState, LoadingPanel, Panel, buttonStyles } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientHomeData } from "@/lib/selectors/queries";
 import { formatDateTime, formatPhone, relativeLabel } from "@/lib/utils/format";
@@ -90,13 +90,13 @@ export function PatientHomeView() {
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
             href="/patient/report"
-            className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+            className={buttonStyles({ tone: "primary" })}
           >
             Enviar reporte rapido
           </Link>
           <Link
             href="/patient/instructions"
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:bg-white"
+            className={buttonStyles({ tone: "secondary" })}
           >
             Ver mis indicaciones
           </Link>

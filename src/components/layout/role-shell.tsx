@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { buttonStyles } from "@/components/ui/primitives";
 import { getRoleActorOptions } from "@/lib/selectors/queries";
 import { cn } from "@/lib/utils/cn";
 import { useDemoData } from "@/lib/demo-state/store";
@@ -83,7 +84,10 @@ export function RoleShell({
             <div className="space-y-3">
               <Link
                 href="/"
-                className="inline-flex rounded-full border border-border px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-muted transition hover:border-accent hover:text-accent-strong"
+                className={cn(
+                  buttonStyles({ tone: "secondary", size: "sm" }),
+                  "min-h-0 px-4 py-2 text-xs uppercase tracking-[0.14em]",
+                )}
               >
                 Demo roles
               </Link>
@@ -106,15 +110,21 @@ export function RoleShell({
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-2xl px-4 py-3 text-sm font-semibold transition",
+                      "inline-flex min-h-12 w-full items-center justify-between rounded-[1.3rem] px-4 py-3 text-sm font-semibold transition",
                       active
-                        ? "bg-ink text-white"
-                        : "bg-transparent text-muted hover:bg-surface hover:text-ink",
+                        ? "bg-ink text-white shadow-[0_22px_34px_-22px_rgba(24,41,58,0.85)] ring-1 ring-[rgba(24,41,58,0.08)]"
+                        : "bg-white/72 text-ink ring-1 ring-border hover:-translate-y-px hover:bg-white hover:ring-border-strong",
                     )}
                   >
-                    <span className="hidden lg:inline">{item.label}</span>
-                    <span className="lg:hidden">{item.shortLabel}</span>
+                    <span>{item.label}</span>
+                    <span
+                      className={cn(
+                        "h-2.5 w-2.5 rounded-full transition",
+                        active ? "bg-white" : "bg-accent/50",
+                      )}
+                    />
                   </Link>
                 );
               })}

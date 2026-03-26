@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { buttonStyles } from "@/components/ui/primitives";
 import { alertSeverityLabels, taskPriorityLabels } from "@/lib/domain/labels";
 import type {
   AlertSummary,
@@ -211,7 +212,7 @@ export function TaskList({
             {actionLabel && actionHref ? (
               <Link
                 href={actionHref(item)}
-                className="mt-4 inline-flex rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                className={`mt-4 ${buttonStyles({ tone: "primary" })}`}
               >
                 {actionLabel}
               </Link>

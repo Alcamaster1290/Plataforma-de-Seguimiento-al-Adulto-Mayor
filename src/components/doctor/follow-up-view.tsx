@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FormSection } from "@/components/shared/form-section";
-import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea } from "@/components/ui/primitives";
+import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea, buttonStyles } from "@/components/ui/primitives";
 import { contactTypeLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getCaregiversForPatient, getPatientProfileView } from "@/lib/selectors/queries";
@@ -101,13 +101,13 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href={`/doctor/patients/${patientId}`}
-                className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                className={buttonStyles({ tone: "primary" })}
               >
                 Volver a ficha
               </Link>
               <Link
                 href="/caregiver/dashboard"
-                className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:bg-white"
+                className={buttonStyles({ tone: "secondary" })}
               >
                 Probar rol cuidador
               </Link>
@@ -384,7 +384,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
               <Button type="submit">Guardar seguimiento</Button>
               <Link
                 href={`/doctor/patients/${patientId}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
+                className={buttonStyles({ tone: "secondary" })}
               >
                 Cancelar
               </Link>

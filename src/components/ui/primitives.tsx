@@ -7,29 +7,58 @@ import type {
 } from "react";
 import { cn } from "@/lib/utils/cn";
 
+export type ButtonTone = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md" | "lg";
+
+export function buttonStyles({
+  tone = "primary",
+  size = "md",
+  fullWidth = false,
+}: {
+  tone?: ButtonTone;
+  size?: ButtonSize;
+  fullWidth?: boolean;
+} = {}) {
+  const tones: Record<ButtonTone, string> = {
+    primary:
+      "bg-ink text-white shadow-[0_22px_34px_-22px_rgba(24,41,58,0.85)] ring-1 ring-[rgba(24,41,58,0.08)] hover:-translate-y-px hover:bg-accent-strong hover:shadow-[0_28px_40px_-22px_rgba(10,85,101,0.55)] active:translate-y-0 active:shadow-[0_18px_28px_-20px_rgba(24,41,58,0.75)] focus-visible:outline-accent",
+    secondary:
+      "bg-white text-ink shadow-[0_18px_28px_-24px_rgba(24,41,58,0.45)] ring-1 ring-border-strong hover:-translate-y-px hover:border-transparent hover:bg-accent-soft hover:text-accent-strong hover:shadow-[0_24px_32px_-24px_rgba(10,85,101,0.4)] active:translate-y-0 focus-visible:outline-accent",
+    ghost:
+      "bg-transparent text-ink ring-1 ring-transparent hover:bg-white/80 hover:text-accent-strong focus-visible:outline-accent",
+    danger:
+      "bg-danger text-white shadow-[0_22px_34px_-22px_rgba(170,67,43,0.6)] ring-1 ring-[rgba(170,67,43,0.1)] hover:-translate-y-px hover:brightness-[1.04] active:translate-y-0 focus-visible:outline-danger",
+  };
+
+  const sizes: Record<ButtonSize, string> = {
+    sm: "min-h-10 px-4 text-sm",
+    md: "min-h-11 px-5 text-sm",
+    lg: "min-h-12 px-6 text-[0.95rem]",
+  };
+
+  return cn(
+    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[0.01em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+    tones[tone],
+    sizes[size],
+    fullWidth && "w-full",
+  );
+}
+
 export function Button({
   className,
   tone = "primary",
+  size = "md",
+  fullWidth = false,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & {
-  tone?: "primary" | "secondary" | "ghost" | "danger";
+  tone?: ButtonTone;
+  size?: ButtonSize;
+  fullWidth?: boolean;
 }) {
-  const tones = {
-    primary:
-      "bg-accent text-white shadow-sm hover:bg-accent-strong focus-visible:outline-accent",
-    secondary:
-      "bg-surface text-ink ring-1 ring-inset ring-border hover:bg-surface-strong focus-visible:outline-accent",
-    ghost:
-      "bg-transparent text-ink hover:bg-accent-soft focus-visible:outline-accent",
-    danger:
-      "bg-danger text-white hover:opacity-90 focus-visible:outline-danger",
-  };
-
   return (
     <button
       className={cn(
-        "inline-flex min-h-11 items-center justify-center rounded-full px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
-        tones[tone],
+        buttonStyles({ tone, size, fullWidth }),
         className,
       )}
       {...props}

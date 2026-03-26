@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertList, MeasurementGrid, MedicationList } from "@/components/shared/patient-widgets";
-import { Badge, EmptyState, LoadingPanel, Panel } from "@/components/ui/primitives";
+import { Badge, EmptyState, LoadingPanel, Panel, buttonStyles } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView } from "@/lib/selectors/queries";
 import { formatPhone } from "@/lib/utils/format";
@@ -35,7 +35,7 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/caregiver/report/${patientId}`}
-              className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+              className={buttonStyles({ tone: "primary" })}
             >
               Reportar incidencia
             </Link>

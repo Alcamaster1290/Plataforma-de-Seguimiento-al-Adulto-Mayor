@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertList, TimelineList } from "@/components/shared/patient-widgets";
-import { Badge, EmptyState, LoadingPanel, Panel, StatCard } from "@/components/ui/primitives";
+import { Badge, EmptyState, LoadingPanel, Panel, StatCard, buttonStyles } from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getDoctorDashboardData } from "@/lib/selectors/queries";
@@ -122,7 +122,7 @@ export function DoctorDashboardView() {
             </div>
             <Link
               href="/doctor/patients"
-              className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
+              className={buttonStyles({ tone: "secondary" })}
             >
               Ver cartera completa
             </Link>
@@ -163,13 +163,13 @@ export function DoctorDashboardView() {
                 <div className="flex flex-col justify-between gap-3 md:items-end">
                   <Link
                     href={`/doctor/patients/${patient.id}`}
-                    className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                    className={buttonStyles({ tone: "primary" })}
                   >
                     Abrir ficha
                   </Link>
                   <Link
                     href={`/doctor/follow-up/${patient.id}`}
-                    className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
+                    className={buttonStyles({ tone: "secondary" })}
                   >
                     Registrar seguimiento
                   </Link>

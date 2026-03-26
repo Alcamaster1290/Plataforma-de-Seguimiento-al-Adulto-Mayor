@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FormSection } from "@/components/shared/form-section";
-import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea } from "@/components/ui/primitives";
+import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea, buttonStyles } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView, getTasksForCaregiver } from "@/lib/selectors/queries";
 
@@ -80,13 +80,13 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href={`/caregiver/patients/${patientId}`}
-                className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                className={buttonStyles({ tone: "primary" })}
               >
                 Ver paciente
               </Link>
               <Link
                 href="/patient/home"
-                className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:bg-white"
+                className={buttonStyles({ tone: "secondary" })}
               >
                 Cambiar a rol paciente
               </Link>
@@ -256,7 +256,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
               <Button type="submit">Guardar registro</Button>
               <Link
                 href={`/caregiver/patients/${patientId}`}
-                className="inline-flex min-h-11 items-center justify-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition hover:border-success hover:bg-success-soft"
+                className={buttonStyles({ tone: "secondary" })}
               >
                 Cancelar
               </Link>

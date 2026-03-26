@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Badge, EmptyState, Input, LoadingPanel, Panel, Select } from "@/components/ui/primitives";
+import { Badge, EmptyState, Input, LoadingPanel, Panel, Select, buttonStyles } from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getDoctorPatientList, getFilterOptions, type PatientListFilters } from "@/lib/selectors/queries";
@@ -168,7 +168,7 @@ export function DoctorPatientsView() {
           <button
             type="button"
             onClick={() => setFilters(initialFilters)}
-            className="min-h-11 rounded-2xl border border-border px-4 text-sm font-semibold text-ink transition hover:border-accent hover:bg-accent-soft"
+            className={buttonStyles({ tone: "secondary" })}
           >
             Limpiar filtros
           </button>
@@ -230,7 +230,7 @@ export function DoctorPatientsView() {
                     <td className="py-4 text-right">
                       <Link
                         href={`/doctor/patients/${patient.id}`}
-                        className="rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                        className={buttonStyles({ tone: "primary" })}
                       >
                         Abrir
                       </Link>
@@ -272,7 +272,7 @@ export function DoctorPatientsView() {
                   </div>
                   <Link
                     href={`/doctor/patients/${patient.id}`}
-                    className="inline-flex rounded-full bg-ink px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90"
+                    className={buttonStyles({ tone: "primary" })}
                   >
                     Abrir ficha
                   </Link>
