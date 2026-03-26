@@ -1,0 +1,39 @@
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils/cn";
+
+export function FormSection({
+  title,
+  description,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  description: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details
+      open={defaultOpen}
+      className="group rounded-[1.5rem] border border-border bg-white/75 px-5 py-4"
+    >
+      <summary className="cursor-pointer">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-base font-semibold text-ink">{title}</h3>
+            <p className="text-sm leading-6 text-muted">{description}</p>
+          </div>
+          <span
+            className={cn(
+              "mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface-strong text-lg font-semibold text-muted transition-transform",
+              "group-open:rotate-45",
+            )}
+          >
+            +
+          </span>
+        </div>
+      </summary>
+      <div className="mt-5 space-y-4">{children}</div>
+    </details>
+  );
+}

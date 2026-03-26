@@ -1,0 +1,104 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: oklch(0.981 0.006 205);
+  --surface: oklch(0.993 0.003 210);
+  --surface-strong: oklch(0.961 0.012 210);
+  --border: oklch(0.89 0.015 215);
+  --border-strong: oklch(0.8 0.02 220);
+  --ink: oklch(0.262 0.027 242);
+  --muted: oklch(0.49 0.015 230);
+  --accent: oklch(0.55 0.11 196);
+  --accent-strong: oklch(0.43 0.115 202);
+  --accent-soft: oklch(0.94 0.024 196);
+  --sage: oklch(0.74 0.05 168);
+  --sage-soft: oklch(0.95 0.017 168);
+  --warning: oklch(0.73 0.12 72);
+  --warning-soft: oklch(0.95 0.03 78);
+  --danger: oklch(0.62 0.16 24);
+  --danger-soft: oklch(0.95 0.028 24);
+  --success: oklch(0.64 0.13 152);
+  --success-soft: oklch(0.95 0.02 152);
+  --shadow-color: color-mix(in oklab, var(--accent) 18%, transparent);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-strong: var(--accent-strong);
+  --color-accent-soft: var(--accent-soft);
+  --color-sage: var(--sage);
+  --color-sage-soft: var(--sage-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --font-sans: var(--font-source-sans);
+  --font-display: var(--font-source-serif);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background:
+    radial-gradient(circle at top left, color-mix(in oklab, var(--accent-soft) 58%, transparent) 0%, transparent 32%),
+    linear-gradient(180deg, color-mix(in oklab, var(--canvas) 68%, white) 0%, var(--canvas) 28%, color-mix(in oklab, var(--canvas) 90%, var(--accent-soft)) 100%);
+  color: var(--ink);
+  font-family: var(--font-sans), sans-serif;
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 22%, white);
+}
+
+details > summary {
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.surface-shadow {
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--border) 72%, transparent),
+    0 14px 40px -28px var(--shadow-color);
+}
+
+.thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--border-strong) 66%, transparent) transparent;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.panel-grid {
+  display: grid;
+  gap: clamp(1rem, 1vw + 0.8rem, 1.5rem);
+}
+
+.app-shell {
+  min-height: 100vh;
+}
