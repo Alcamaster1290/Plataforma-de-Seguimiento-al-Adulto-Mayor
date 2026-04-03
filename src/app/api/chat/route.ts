@@ -21,9 +21,11 @@ export async function POST(request: Request) {
         messages: [...messages, { role: "user", content: message }],
       });
 
-      for await (const text of messageStream.textStream) {
+      messageStream.on("text", (text: string) => {
         controller.enqueue(encoder.encode(text));
-      }
+      });
+
+      await messageStream.finalMessage();
       controller.close();
     },
   });
