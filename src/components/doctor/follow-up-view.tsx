@@ -3,23 +3,54 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FormSection } from "@/components/shared/form-section";
-import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea, buttonStyles } from "@/components/ui/primitives";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Input,
+  LoadingPanel,
+  Panel,
+  Select,
+  Textarea,
+  buttonStyles,
+} from "@/components/ui/primitives";
 import { contactTypeLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getCaregiversForPatient, getPatientProfileView } from "@/lib/selectors/queries";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
+
+const sexLabels = {
+  female: "Femenino",
+  male: "Masculino",
+};
+
+function RecordField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-[1.05rem] border border-border bg-white/78 px-4 py-3">
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
+        {label}
+      </p>
+      <p className="mt-2 text-sm font-semibold leading-6 text-ink">{value}</p>
+    </div>
+  );
+}
 
 export function DoctorFollowUpView({ patientId }: { patientId: string }) {
   const { state, session, hydrated, createFollowUpEvent } = useDemoData();
   const profile = getPatientProfileView(state, patientId);
-  const caregivers = useMemo(
-    () => getCaregiversForPatient(state, patientId),
-    [patientId, state],
-  );
+  const caregivers = useMemo(() => getCaregiversForPatient(state, patientId), [patientId, state]);
   const doctorId = session.doctorId ?? state.doctors[0]?.id;
   const doctorUserId =
     doctorId ? state.doctors.find((item) => item.id === doctorId)?.userId : undefined;
 
   const [saved, setSaved] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [createTask, setCreateTask] = useState(true);
   const [createAlert, setCreateAlert] = useState(profile?.alerts.length === 0);
   const [form, setForm] = useState({
@@ -42,6 +73,31 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
     alertDescription: "Validar sintomas nuevos y definir si necesita contacto anticipado.",
   });
 
+  async function suggestWithClaude() {
+    if (!profile) return;
+    setSuggesting(true);
+    try {
+      const response = await fetch("/api/follow-ups/suggest", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          form: {
+            changesSinceLast: form.changesSinceLast,
+            newSymptoms: form.newSymptoms,
+            adherence: form.adherence,
+          },
+          patientContext: profile,
+        }),
+      });
+      const data = await response.json();
+      if (data.observations || data.clinicalDecision) {
+        setForm((current) => ({ ...current, ...data }));
+      }
+    } finally {
+      setSuggesting(false);
+    }
+  }
+
   if (!hydrated) return <LoadingPanel />;
 
   if (!profile || !doctorId || !doctorUserId) {
@@ -54,15 +110,15 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
+    <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
       <div className="space-y-6">
         <Panel className="bg-gradient-to-br from-white to-danger-soft">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-danger">
-            Registro de seguimiento
+            Nota de evolucion HCE
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
           <p className="mt-3 text-sm leading-6 text-muted">
-            Registra cambios y define la siguiente accion.
+            Registro de evolucion, conducta y proxima revision.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {profile.alerts.map((alert) => (
@@ -75,7 +131,21 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Contexto actual
+            Cabecera clinica
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <RecordField label="DNI" value={profile.nationalId} />
+            <RecordField label="Sexo" value={sexLabels[profile.sex]} />
+            <RecordField label="Edad" value={`${profile.age} anos`} />
+            <RecordField label="Nacimiento" value={formatDate(profile.birthDate)} />
+            <RecordField label="Ultimo control" value={formatDateTime(profile.lastReviewAt)} />
+            <RecordField label="Proxima revision" value={formatDateTime(profile.nextReviewAt)} />
+          </div>
+        </Panel>
+
+        <Panel>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+            Resumen previo
           </p>
           <div className="mt-4 space-y-4 text-sm leading-6 text-muted">
             <p>{profile.carePlanSummary}</p>
@@ -92,11 +162,9 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         {saved ? (
           <Panel className="bg-success-soft">
-            <p className="text-sm font-semibold text-success">
-              Seguimiento guardado.
-            </p>
+            <p className="text-sm font-semibold text-success">Nota guardada.</p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              La ficha, las tareas y las alertas ya reflejan el cambio.
+              La ficha HCE ya refleja la evolucion, las tareas y las alertas.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -155,8 +223,8 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
         }}
       >
         <FormSection
-          title="Contacto y cambios"
-          description="Un registro rapido y claro."
+          title="Motivo y evolucion"
+          description="Contacto, sintomas, hallazgos y conducta."
         >
           <Select
             value={form.contactType}
@@ -197,14 +265,14 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
             onChange={(event) =>
               setForm((current) => ({ ...current, adherence: event.target.value }))
             }
-            placeholder="Adherencia a medicacion, ejercicios y recomendaciones"
+            placeholder="Adherencia a tratamiento y recomendaciones"
           />
           <Textarea
             value={form.observations}
             onChange={(event) =>
               setForm((current) => ({ ...current, observations: event.target.value }))
             }
-            placeholder="Observaciones"
+            placeholder="Hallazgos u observaciones"
           />
           <Textarea
             value={form.clinicalDecision}
@@ -214,7 +282,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                 clinicalDecision: event.target.value,
               }))
             }
-            placeholder="Decision clinica"
+            placeholder="Conducta clinica"
           />
           <Input
             type="datetime-local"
@@ -226,8 +294,8 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
         </FormSection>
 
         <FormSection
-          title="Tarea para cuidador"
-          description="Solo si hace falta una accion."
+          title="Conducta para cuidador"
+          description="Indica tarea solo si requiere una accion operativa."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -269,7 +337,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                     taskDescription: event.target.value,
                   }))
                 }
-                placeholder="Que debe hacer el cuidador"
+                placeholder="Actividad solicitada al cuidador"
               />
               <div className="grid gap-4 md:grid-cols-2">
                 <Select
@@ -304,15 +372,15 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                     taskInstructions: event.target.value,
                   }))
                 }
-                placeholder="Indicaciones concretas para el cuidador"
+                placeholder="Indicaciones para el cuidador"
               />
             </div>
           ) : null}
         </FormSection>
 
         <FormSection
-          title="Alerta clinica"
-          description="Solo si el caso requiere visibilidad."
+          title="Alerta y visibilidad"
+          description="Abre alerta solo si el caso necesita seguimiento activo."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -359,7 +427,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, alertTitle: event.target.value }))
                 }
-                placeholder="Titulo visible de la alerta"
+                placeholder="Titulo de la alerta"
               />
               <Textarea
                 value={form.alertDescription}
@@ -369,7 +437,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                     alertDescription: event.target.value,
                   }))
                 }
-                placeholder="Descripcion clinica y accion esperada"
+                placeholder="Justificacion y accion esperada"
               />
             </div>
           ) : null}
@@ -377,8 +445,18 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">Puede crear tarea y alerta.</p>
+            <p className="text-sm text-muted">
+              Guarda la nota de evolucion y actualiza la HCE.
+            </p>
             <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                tone="secondary"
+                onClick={suggestWithClaude}
+                disabled={suggesting}
+              >
+                {suggesting ? "Redactando..." : "Redactar con Claude"}
+              </Button>
               <Button type="submit">Guardar seguimiento</Button>
               <Link
                 href={`/doctor/patients/${patientId}`}

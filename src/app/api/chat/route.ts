@@ -1,0 +1,34 @@
+import { anthropic } from "@/lib/ai/claude";
+import { buildPatientContext, CHAT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
+import type { PatientProfileView } from "@/lib/selectors/queries";
+
+export async function POST(request: Request) {
+  const { message, messages, patientContext } = (await request.json()) as {
+    message: string;
+    messages: Array<{ role: "user" | "assistant"; content: string }>;
+    patientContext: PatientProfileView;
+  };
+
+  const systemPrompt = `${CHAT_SYSTEM_PROMPT}\n\nCONTEXTO DEL PACIENTE:\n${buildPatientContext(patientContext)}`;
+
+  const encoder = new TextEncoder();
+  const stream = new ReadableStream({
+    async start(controller) {
+      const messageStream = anthropic.messages.stream({
+        model: MODEL,
+        max_tokens: 1024,
+        system: systemPrompt,
+        messages: [...messages, { role: "user", content: message }],
+      });
+
+      for await (const text of messageStream.textStream) {
+        controller.enqueue(encoder.encode(text));
+      }
+      controller.close();
+    },
+  });
+
+  return new Response(stream, {
+    headers: { "Content-Type": "text/plain; charset=utf-8" },
+  });
+}

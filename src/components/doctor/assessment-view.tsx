@@ -3,16 +3,50 @@
 import Link from "next/link";
 import { useState } from "react";
 import { FormSection } from "@/components/shared/form-section";
-import { Badge, Button, EmptyState, Input, LoadingPanel, Panel, Select, Textarea, buttonStyles } from "@/components/ui/primitives";
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Input,
+  LoadingPanel,
+  Panel,
+  Select,
+  Textarea,
+  buttonStyles,
+} from "@/components/ui/primitives";
 import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView } from "@/lib/selectors/queries";
+import { formatDate, formatDateTime } from "@/lib/utils/format";
+
+const sexLabels = {
+  female: "Femenino",
+  male: "Masculino",
+};
+
+function RecordField({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-[1.05rem] border border-border bg-white/78 px-4 py-3">
+      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
+        {label}
+      </p>
+      <p className="mt-2 text-sm font-semibold leading-6 text-ink">{value}</p>
+    </div>
+  );
+}
 
 export function DoctorAssessmentView({ patientId }: { patientId: string }) {
   const { state, session, hydrated, createAssessment } = useDemoData();
   const profile = getPatientProfileView(state, patientId);
   const doctorId = session.doctorId ?? state.doctors[0]?.id;
   const [saved, setSaved] = useState(false);
+  const [suggesting, setSuggesting] = useState(false);
   const [form, setForm] = useState({
     type: "reassessment" as const,
     assessmentDate: "2026-03-25T09:30",
@@ -28,13 +62,31 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
     vitalSigns:
       profile?.measurements
         .map((item) => `${item.label}: ${item.value}${item.unit ? ` ${item.unit}` : ""}`)
-        .join(" · ") ?? "",
+        .join(" / ") ?? "",
     followUpPlan: profile?.carePlanSummary ?? "",
     controlFrequency: "Semanal",
     riskLevel: profile?.riskLevel ?? "medium",
     dependencyLevel: profile?.dependencyLevel ?? "partial",
     nextReviewAt: "2026-04-01T09:00",
   });
+
+  async function suggestWithClaude() {
+    if (!profile) return;
+    setSuggesting(true);
+    try {
+      const response = await fetch("/api/assessments/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ form, patientContext: profile }),
+      });
+      const data = await response.json();
+      if (data.riskLevel || data.dependencyLevel || data.followUpPlan) {
+        setForm((current) => ({ ...current, ...data }));
+      }
+    } finally {
+      setSuggesting(false);
+    }
+  }
 
   if (!hydrated) return <LoadingPanel />;
 
@@ -48,20 +100,26 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
   }
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[0.78fr_1.22fr]">
+    <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
       <div className="space-y-6">
         <Panel className="bg-gradient-to-br from-white to-accent-soft">
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Valoracion inicial / revaloracion
+              Registro HCE / valoracion
             </p>
             <h2 className="font-display text-4xl text-ink">{profile.patientName}</h2>
             <p className="text-sm leading-6 text-muted">
-              Actualiza riesgo, dependencia y plan.
+              Valoracion estructurada del estado clinico y funcional.
             </p>
           </div>
           <div className="mt-5 flex flex-wrap gap-2">
-            <Badge tone={profile.riskLevel === "critical" || profile.riskLevel === "high" ? "danger" : "warning"}>
+            <Badge
+              tone={
+                profile.riskLevel === "critical" || profile.riskLevel === "high"
+                  ? "danger"
+                  : "warning"
+              }
+            >
               {riskLabels[profile.riskLevel]}
             </Badge>
             <Badge tone="neutral">{dependencyLabels[profile.dependencyLevel]}</Badge>
@@ -70,7 +128,21 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Resumen actual
+            Cabecera clinica
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <RecordField label="DNI" value={profile.nationalId} />
+            <RecordField label="Sexo" value={sexLabels[profile.sex]} />
+            <RecordField label="Edad" value={`${profile.age} anos`} />
+            <RecordField label="Nacimiento" value={formatDate(profile.birthDate)} />
+            <RecordField label="Ultimo control" value={formatDateTime(profile.lastReviewAt)} />
+            <RecordField label="Proxima revision" value={formatDateTime(profile.nextReviewAt)} />
+          </div>
+        </Panel>
+
+        <Panel>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+            Resumen previo
           </p>
           <div className="mt-4 space-y-4 text-sm leading-6 text-muted">
             <p>{profile.baselineStatus}</p>
@@ -87,9 +159,9 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
         {saved ? (
           <Panel className="bg-success-soft">
-            <p className="text-sm font-semibold text-success">Valoracion guardada en demo local.</p>
+            <p className="text-sm font-semibold text-success">Valoracion guardada.</p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              La ficha del paciente ya refleja los cambios de riesgo, dependencia y plan.
+              La ficha HCE ya refleja el nuevo resumen clinico y el plan.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
@@ -102,7 +174,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
                 href={`/doctor/follow-up/${patientId}`}
                 className={buttonStyles({ tone: "secondary" })}
               >
-                Registrar seguimiento
+                Nota de evolucion
               </Link>
             </div>
           </Panel>
@@ -121,10 +193,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
           setSaved(true);
         }}
       >
-        <FormSection
-          title="Datos generales"
-          description="Tipo, fecha y sintesis."
-        >
+        <FormSection title="Cabecera del registro" description="Tipo, fecha y resumen clinico.">
           <div className="grid gap-4 md:grid-cols-2">
             <Select
               value={form.type}
@@ -151,7 +220,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
             onChange={(event) =>
               setForm((current) => ({ ...current, summary: event.target.value }))
             }
-            placeholder="Sintesis del estado basal y objetivo clinico actual"
+            placeholder="Resumen clinico actual"
           />
           <Textarea
             value={form.antecedents}
@@ -163,8 +232,8 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
         </FormSection>
 
         <FormSection
-          title="Valoracion geriatrica compacta"
-          description="Solo lo esencial para decidir."
+          title="Antecedentes y valoracion"
+          description="Valoracion geriatrica breve para decision clinica."
         >
           <Textarea
             value={form.functionalDependency}
@@ -174,7 +243,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
                 functionalDependency: event.target.value,
               }))
             }
-            placeholder="Dependencia funcional basica"
+            placeholder="Dependencia funcional"
           />
           <Textarea
             value={form.fallRisk}
@@ -188,7 +257,7 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
             onChange={(event) =>
               setForm((current) => ({ ...current, cognition: event.target.value }))
             }
-            placeholder="Cognicion basica"
+            placeholder="Cognicion"
           />
           <Textarea
             value={form.affectiveState}
@@ -202,14 +271,14 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
             onChange={(event) =>
               setForm((current) => ({ ...current, socialSupport: event.target.value }))
             }
-            placeholder="Soporte sociofamiliar"
+            placeholder="Soporte social"
           />
           <Textarea
             value={form.nutrition}
             onChange={(event) =>
               setForm((current) => ({ ...current, nutrition: event.target.value }))
             }
-            placeholder="Nutricion basica"
+            placeholder="Nutricion"
           />
           <Textarea
             value={form.geriatricSyndromes}
@@ -219,20 +288,20 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
                 geriatricSyndromes: event.target.value,
               }))
             }
-            placeholder="Sindromes geriatricos relevantes"
+            placeholder="Sindromes geriatricos"
           />
           <Textarea
             value={form.vitalSigns}
             onChange={(event) =>
               setForm((current) => ({ ...current, vitalSigns: event.target.value }))
             }
-            placeholder="Signos vitales basicos"
+            placeholder="Signos vitales y mediciones"
           />
         </FormSection>
 
         <FormSection
-          title="Plan de seguimiento"
-          description="Riesgo, frecuencia y proxima revision."
+          title="Impresion clinica y plan"
+          description="Riesgo, frecuencia y conducta posterior."
         >
           <div className="grid gap-4 md:grid-cols-2">
             <Select
@@ -288,14 +357,22 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
             onChange={(event) =>
               setForm((current) => ({ ...current, followUpPlan: event.target.value }))
             }
-            placeholder="Plan de seguimiento"
+            placeholder="Plan y conducta"
           />
         </FormSection>
 
         <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">Guarda y actualiza la ficha.</p>
+            <p className="text-sm text-muted">Guarda la valoracion y actualiza la HCE.</p>
             <div className="flex flex-wrap gap-3">
+              <Button
+                type="button"
+                tone="secondary"
+                onClick={suggestWithClaude}
+                disabled={suggesting}
+              >
+                {suggesting ? "Analizando..." : "Sugerir con Claude"}
+              </Button>
               <Button type="submit">Guardar valoracion</Button>
               <Link
                 href={`/doctor/patients/${patientId}`}

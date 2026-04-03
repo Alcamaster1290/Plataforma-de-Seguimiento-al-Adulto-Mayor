@@ -37,7 +37,7 @@ export function buttonStyles({
   };
 
   return cn(
-    "inline-flex items-center justify-center gap-2 rounded-full font-semibold tracking-[0.01em] transition duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center font-semibold leading-none tracking-[0.01em] no-underline whitespace-nowrap transition duration-200 select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
     tones[tone],
     sizes[size],
     fullWidth && "w-full",

@@ -101,14 +101,23 @@ export interface PatientListItem {
 export interface PatientProfileView {
   patientId: string;
   patientName: string;
+  nationalId: string;
   age: number;
+  birthDate: string;
+  sex: "female" | "male";
   district: string;
   address: string;
   livingArrangement: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
   doctorName: string;
   doctorSpecialty: string;
   primaryCaregiver?: CaregiverMiniView;
   caregivers: CaregiverMiniView[];
+  responsibleSince: string;
+  lastReviewAt: string;
+  nextReviewAt: string;
+  followUpFrequencyLabel: string;
   riskLevel: RiskLevel;
   dependencyLevel: DependencyLevel;
   baselineStatus: string;
@@ -549,14 +558,23 @@ export function getPatientProfileView(
   return {
     patientId,
     patientName: patientUser.fullName,
+    nationalId: patient.nationalId,
     age: calculateAge(patient.birthDate),
+    birthDate: patient.birthDate,
+    sex: patient.sex,
     district: patient.district,
     address: patient.address,
     livingArrangement: patient.livingArrangement,
+    emergencyContactName: patient.emergencyContactName,
+    emergencyContactPhone: patient.emergencyContactPhone,
     doctorName: doctorUser.fullName,
     doctorSpecialty: doctor.specialty,
     primaryCaregiver: caregivers.find((item) => item.isPrimary),
     caregivers,
+    responsibleSince: assignment.responsibleSince,
+    lastReviewAt: assignment.lastReviewAt,
+    nextReviewAt: assignment.nextReviewAt,
+    followUpFrequencyLabel: followUpFrequencyLabels[assignment.followUpFrequency],
     riskLevel: summary.riskLevel,
     dependencyLevel: summary.dependencyLevel,
     baselineStatus: summary.baselineStatus,
