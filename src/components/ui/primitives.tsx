@@ -5,6 +5,7 @@ import type {
   SelectHTMLAttributes,
   TextareaHTMLAttributes,
 } from "react";
+import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
 export type ButtonTone = "primary" | "secondary" | "ghost" | "danger";
@@ -69,12 +70,15 @@ export function Button({
 export function Panel({
   className,
   children,
+  id,
 }: {
   className?: string;
   children: ReactNode;
+  id?: string;
 }) {
   return (
     <section
+      id={id}
       className={cn(
         "surface-shadow rounded-[1.65rem] border border-border/90 bg-white/82 p-5 backdrop-blur md:p-6",
         className,
@@ -174,11 +178,13 @@ export function StatCard({
   value,
   detail,
   tone = "accent",
+  href,
 }: {
   label: string;
   value: string | number;
   detail?: string;
   tone?: "accent" | "warning" | "danger" | "success";
+  href?: string;
 }) {
   const tones = {
     accent: "from-accent-soft via-white to-white",
@@ -187,15 +193,30 @@ export function StatCard({
     success: "from-success-soft via-white to-white",
   };
 
-  return (
-    <Panel className={cn("overflow-hidden bg-gradient-to-br", tones[tone])}>
-      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
-        {label}
-      </p>
+  const className = cn(
+    "surface-shadow rounded-[1.65rem] border border-border/90 bg-white/82 p-5 backdrop-blur md:p-6",
+    "overflow-hidden bg-gradient-to-br",
+    tones[tone],
+    href && "transition hover:-translate-y-px hover:border-accent hover:shadow-md cursor-pointer",
+  );
+
+  const inner = (
+    <>
+      <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">{label}</p>
       <p className="mt-4 text-3xl font-semibold text-ink md:text-4xl">{value}</p>
       {detail ? <p className="mt-2 text-sm leading-6 text-muted">{detail}</p> : null}
-    </Panel>
+    </>
   );
+
+  if (href) {
+    return (
+      <Link href={href} className={className}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return <section className={className}>{inner}</section>;
 }
 
 export function EmptyState({
