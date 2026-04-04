@@ -1,4 +1,4 @@
-import { anthropic } from "@/lib/ai/claude";
+import { getAnthropicClient } from "@/lib/ai/claude";
 import { buildPatientContext, CHAT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
 import type { PatientProfileView } from "@/lib/selectors/queries";
 
@@ -18,7 +18,7 @@ export async function POST(request: Request) {
     const stream = new ReadableStream({
       async start(controller) {
         try {
-          const messageStream = anthropic.messages.stream({
+          const messageStream = getAnthropicClient().messages.stream({
             model: MODEL,
             max_tokens: 1024,
             system: systemPrompt,

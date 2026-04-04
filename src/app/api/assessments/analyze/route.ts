@@ -1,15 +1,16 @@
 import { NextResponse } from "next/server";
-import { anthropic } from "@/lib/ai/claude";
+import { getAnthropicClient } from "@/lib/ai/claude";
 import { buildPatientContext, ASSESSMENT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
 import type { PatientProfileView } from "@/lib/selectors/queries";
 
 export async function POST(request: Request) {
-  const { form, patientContext } = (await request.json()) as {
-    form: Record<string, string>;
-    patientContext: PatientProfileView;
-  };
+  try {
+    const { form, patientContext } = (await request.json()) as {
+      form: Record<string, string>;
+      patientContext: PatientProfileView;
+    };
 
-  const userMessage = `CONTEXTO DEL PACIENTE:
+    const userMessage = `CONTEXTO DEL PACIENTE:
 ${buildPatientContext(patientContext)}
 
 DATOS DE VALORACIÓN ACTUALES:
@@ -25,23 +26,20 @@ Resumen clínico actual: ${form.summary || "(no especificado)"}
 
 Genera las sugerencias JSON para riskLevel, dependencyLevel, controlFrequency y followUpPlan.`;
 
-  const response = await anthropic.messages.create({
-    model: MODEL,
-    max_tokens: 512,
-    system: ASSESSMENT_SYSTEM_PROMPT,
-    messages: [{ role: "user", content: userMessage }],
-  });
+    const response = await getAnthropicClient().messages.create({
+      model: MODEL,
+      max_tokens: 512,
+      system: ASSESSMENT_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userMessage }],
+    });
 
-  const text =
-    response.content[0].type === "text" ? response.content[0].text : "{}";
+    const text =
+      response.content[0].type === "text" ? response.content[0].text : "{}";
 
-  try {
     const parsed = JSON.parse(text);
     return NextResponse.json(parsed);
-  } catch {
-    return NextResponse.json(
-      { error: "No se pudo interpretar la respuesta de Claude." },
-      { status: 500 },
-    );
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Error desconocido";
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
