@@ -77,7 +77,7 @@ export function DemoEntry() {
           </p>
           <div className="space-y-3">
             <h1 className="max-w-4xl font-display text-4xl leading-[0.98] text-ink md:text-6xl">
-              Continuidad de cuidados para el adulto mayor.
+              Sistema de cuidado en casa.
             </h1>
             <p className="max-w-2xl text-base leading-7 text-muted">
               Médico, cuidador y paciente trabajan sobre la misma historia de seguimiento sin depender de un backend externo para la demo.
