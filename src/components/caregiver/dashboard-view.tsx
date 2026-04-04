@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { AlertList, TaskList } from "@/components/shared/patient-widgets";
 import {
+  Badge,
   EmptyState,
   LoadingPanel,
   Panel,
-  StatCard,
 } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getCaregiverDashboardData } from "@/lib/selectors/queries";
@@ -30,43 +30,16 @@ export function CaregiverDashboardView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="bg-gradient-to-br from-white to-success-soft">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-success">
-            Dashboard del cuidador
-          </p>
+      <section className="flex flex-wrap items-center justify-between gap-4">
+        <div>
           <h2 className="font-display text-4xl text-ink">{dashboard.caregiverName}</h2>
-          <p className="text-sm leading-6 text-muted">
-            Tareas, alertas y recordatorios de hoy.
+          <p className="mt-1 text-sm text-muted">
+            {dashboard.patientCount} {dashboard.patientCount === 1 ? "paciente a cargo" : "pacientes a cargo"}
           </p>
         </div>
-      </Panel>
-
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Pacientes a cargo"
-          value={dashboard.patientCount}
-          detail="A tu cargo"
-          tone="success"
-        />
-        <StatCard
-          label="Tareas de hoy"
-          value={dashboard.todayTasks.length}
-          detail="Pendientes"
-          tone="accent"
-        />
-        <StatCard
-          label="Alertas nuevas"
-          value={dashboard.alerts.length}
-          detail="Por revisar"
-          tone="danger"
-        />
-        <StatCard
-          label="Recordatorios"
-          value={dashboard.reminders.length}
-          detail="Medicacion y avisos"
-          tone="warning"
-        />
+        {dashboard.alerts.length > 0 ? (
+          <Badge tone="danger">{dashboard.alerts.length} alertas nuevas</Badge>
+        ) : null}
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
@@ -100,14 +73,13 @@ export function CaregiverDashboardView() {
                 <Link
                   key={patient.patientId}
                   href={`/caregiver/patients/${patient.patientId}`}
-                  className="block rounded-[1.3rem] border border-border bg-white/70 px-4 py-4 transition hover:border-success hover:bg-success-soft"
+                  className="block rounded-xl border border-border bg-white/70 px-4 py-4 transition hover:border-accent hover:bg-accent-soft"
                 >
                   <p className="font-semibold text-ink">{patient.patientName}</p>
                   <p className="mt-1 text-sm text-muted">
-                    Proxima revision: {relativeLabel(patient.nextReviewAt)} /{" "}
-                    {formatDateTime(patient.nextReviewAt)}
+                    {relativeLabel(patient.nextReviewAt)} · {formatDateTime(patient.nextReviewAt)}
                   </p>
-                  <p className="mt-3 text-sm leading-6 text-muted">{patient.carePlanSummary}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted">{patient.carePlanSummary}</p>
                 </Link>
               ))}
             </div>
@@ -124,7 +96,7 @@ export function CaregiverDashboardView() {
                 {dashboard.reminders.map((item) => (
                   <div
                     key={`${item.patientId}-${item.medication}`}
-                    className="rounded-[1.15rem] bg-white/70 px-4 py-3"
+                    className="rounded-xl border border-border bg-white/70 px-4 py-3"
                   >
                     <p className="font-semibold text-ink">{item.patientName}</p>
                     <p className="mt-1 text-sm text-muted">

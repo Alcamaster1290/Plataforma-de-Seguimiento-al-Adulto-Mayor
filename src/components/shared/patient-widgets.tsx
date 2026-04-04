@@ -75,18 +75,15 @@ export function MedicationList({
         {items.map((item) => (
           <article
             key={item.id}
-            className="grid gap-2 border-b border-border pb-4 last:border-b-0 last:pb-0 md:grid-cols-[1fr_auto]"
+            className="border-b border-border pb-4 last:border-b-0 last:pb-0"
           >
-            <div>
-              <h3 className="text-base font-semibold text-ink">{item.name}</h3>
-              <p className="text-sm text-muted">
-                {item.dosage} · {item.schedule}
-              </p>
-              {!compact && item.instructions ? (
-                <p className="mt-2 text-sm leading-6 text-muted">{item.instructions}</p>
-              ) : null}
-            </div>
-            <Badge tone="accent">Activa</Badge>
+            <h3 className="text-base font-semibold text-ink">{item.name}</h3>
+            <p className="mt-1 text-sm text-muted">
+              {item.dosage} · {item.schedule}
+            </p>
+            {!compact && item.instructions ? (
+              <p className="mt-2 text-sm leading-6 text-muted">{item.instructions}</p>
+            ) : null}
           </article>
         ))}
       </div>
@@ -115,28 +112,37 @@ export function MeasurementGrid({
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <Panel key={item.id}>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
+        <div
+          key={item.id}
+          className="rounded-xl border border-border bg-white/70 px-4 py-3"
+        >
+          <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
             {item.label}
           </p>
-          <p className="mt-4 font-display text-3xl text-ink">
+          <p className="mt-2 text-2xl font-semibold text-ink">
             {item.value}
             {item.unit ? (
-              <span className="ml-2 font-sans text-sm font-semibold text-muted">
+              <span className="ml-1 text-sm font-normal text-muted">
                 {item.unit}
               </span>
             ) : null}
           </p>
-          <p className="mt-2 text-sm text-muted">{formatDate(item.measuredAt)}</p>
-        </Panel>
+          <p className="mt-1 text-xs text-muted">{formatDate(item.measuredAt)}</p>
+        </div>
       ))}
     </div>
   );
 }
 
-export function AlertList({ items }: { items: AlertSummary[] }) {
+export function AlertList({
+  items,
+  showPatientName = true,
+}: {
+  items: AlertSummary[];
+  showPatientName?: boolean;
+}) {
   if (items.length === 0) {
     return (
       <EmptyState
@@ -155,9 +161,11 @@ export function AlertList({ items }: { items: AlertSummary[] }) {
               <Badge tone={item.severity === "critical" || item.severity === "high" ? "danger" : "warning"}>
                 {alertSeverityLabels[item.severity]}
               </Badge>
-              <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-                {item.patientName}
-              </span>
+              {showPatientName ? (
+                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                  {item.patientName}
+                </span>
+              ) : null}
             </div>
             <h3 className="text-base font-semibold text-ink">{item.title}</h3>
             <p className="text-sm leading-6 text-muted">{item.description}</p>
@@ -193,7 +201,7 @@ export function TaskList({
         {items.map((item) => (
           <article
             key={item.id}
-            className="rounded-[1.25rem] border border-border bg-white/75 p-4"
+            className="rounded-xl border border-border bg-white/75 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={item.priority === "urgent" ? "danger" : item.priority === "attention" ? "warning" : "neutral"}>
@@ -205,10 +213,7 @@ export function TaskList({
             </div>
             <h3 className="mt-3 text-base font-semibold text-ink">{item.title}</h3>
             <p className="mt-2 text-sm leading-6 text-muted">{item.description}</p>
-            <div className="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
-              <span>Vence {formatDateTime(item.dueDate)}</span>
-              <span>Estado: {item.status}</span>
-            </div>
+            <p className="mt-3 text-sm text-muted">Vence {formatDateTime(item.dueDate)}</p>
             {actionLabel && actionHref ? (
               <Link
                 href={actionHref(item)}

@@ -22,31 +22,22 @@ import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView } from "@/lib/selectors/queries";
 import { formatDate, formatDateTime, formatPhone } from "@/lib/utils/format";
 
-const sexLabels = {
-  female: "Femenino",
-  male: "Masculino",
-};
+type ProfileTab = "hce" | "valoracion" | "apoyo" | "medicacion" | "historial";
 
-function RecordField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-[1.1rem] border border-border bg-white/78 px-4 py-3">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-semibold leading-6 text-ink">{value}</p>
-    </div>
-  );
-}
+const tabs: Array<{ id: ProfileTab; label: string }> = [
+  { id: "hce", label: "HCE" },
+  { id: "valoracion", label: "Valoracion" },
+  { id: "apoyo", label: "Red de apoyo" },
+  { id: "medicacion", label: "Medicacion" },
+  { id: "historial", label: "Historial" },
+];
+
+const sexLabels = { female: "Femenino", male: "Masculino" };
 
 export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
   const { state, hydrated } = useDemoData();
   const profile = getPatientProfileView(state, patientId);
+  const [activeTab, setActiveTab] = useState<ProfileTab>("hce");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportText, setReportText] = useState("");
   const [generatingReport, setGeneratingReport] = useState(false);
@@ -75,9 +66,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
     }
   }
 
-  if (!hydrated) {
-    return <LoadingPanel />;
-  }
+  if (!hydrated) return <LoadingPanel />;
 
   if (!profile) {
     return (
@@ -90,9 +79,10 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
 
   return (
     <div className="space-y-6">
+      {/* Header */}
       <Panel className="bg-gradient-to-br from-white to-accent-soft">
-        <div className="grid gap-6 xl:grid-cols-[1.04fr_0.96fr]">
-          <div className="space-y-4">
+        <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Badge
                 tone={
@@ -105,43 +95,49 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               >
                 {riskLabels[profile.riskLevel]}
               </Badge>
-              <Badge tone="neutral">{dependencyLabels[profile.dependencyLevel]}</Badge>
-              <Badge tone="accent">HCE resumida</Badge>
               {profile.alerts.length > 0 ? (
                 <Badge tone="danger">{profile.alerts.length} alertas activas</Badge>
               ) : null}
             </div>
-
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                Registro clinico longitudinal
-              </p>
-              <h2 className="font-display text-5xl leading-tight text-ink">
-                {profile.patientName}
-              </h2>
-              <p className="max-w-3xl text-sm leading-7 text-muted">
-                {profile.baselineStatus}
-              </p>
-            </div>
+            <h2 className="font-display text-5xl leading-tight text-ink">
+              {profile.patientName}
+            </h2>
+            <p className="text-sm leading-6 text-muted">{profile.baselineStatus}</p>
           </div>
 
           <div className="space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <RecordField label="DNI" value={profile.nationalId} />
-              <RecordField label="Sexo" value={sexLabels[profile.sex]} />
-              <RecordField label="Edad" value={`${profile.age} anos`} />
-              <RecordField label="Nacimiento" value={formatDate(profile.birthDate)} />
-              <RecordField label="Distrito" value={profile.district} />
-              <RecordField label="Frecuencia" value={profile.followUpFrequencyLabel} />
-              <RecordField label="Ultimo control" value={formatDateTime(profile.lastReviewAt)} />
-              <RecordField label="Proxima revision" value={formatDateTime(profile.nextReviewAt)} />
-            </div>
+            <dl className="grid grid-cols-2 gap-x-6 gap-y-2 text-sm">
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">DNI</dt>
+                <dd className="mt-1 font-semibold text-ink">{profile.nationalId}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Sexo</dt>
+                <dd className="mt-1 font-semibold text-ink">{sexLabels[profile.sex]}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Edad</dt>
+                <dd className="mt-1 font-semibold text-ink">{profile.age} anos</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nacimiento</dt>
+                <dd className="mt-1 font-semibold text-ink">{formatDate(profile.birthDate)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Distrito</dt>
+                <dd className="mt-1 font-semibold text-ink">{profile.district}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Frecuencia</dt>
+                <dd className="mt-1 font-semibold text-ink">{profile.followUpFrequencyLabel}</dd>
+              </div>
+            </dl>
 
-            <div className="rounded-[1.35rem] border border-border bg-white/78 p-4">
-              <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-                Conducta actual
+            <div className="rounded-xl border border-border bg-white/78 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                Proxima accion
               </p>
-              <p className="mt-3 text-base font-semibold leading-7 text-ink">
+              <p className="mt-2 text-sm font-semibold leading-6 text-ink">
                 {profile.nextAction}
               </p>
               <div className="mt-4 flex flex-wrap gap-3">
@@ -171,135 +167,141 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
         </div>
       </Panel>
 
-      <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
-        <Panel>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Resumen HCE actual
-          </p>
-          <div className="mt-5 grid gap-4 md:grid-cols-2">
-            <RecordField label="Medico responsable" value={profile.doctorName} />
-            <RecordField
-              label="Especialidad"
-              value={profile.doctorSpecialty}
-            />
-            <RecordField
-              label="Responsable desde"
-              value={formatDate(profile.responsibleSince)}
-            />
-            <RecordField label="Direccion" value={profile.address} />
-          </div>
+      {/* Tab navigation */}
+      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1">
+        {tabs.map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setActiveTab(tab.id)}
+            className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition whitespace-nowrap ${
+              activeTab === tab.id
+                ? "bg-ink text-white"
+                : "text-muted hover:bg-white/80 hover:text-ink"
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
 
-          <div className="mt-5 grid gap-5 md:grid-cols-2">
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Problema actual
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-ink">{profile.baselineStatus}</p>
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Plan vigente
-              </h3>
+      {/* Tab: HCE */}
+      {activeTab === "hce" ? (
+        <section className="grid gap-6 xl:grid-cols-[1.05fr_0.95fr]">
+          <Panel>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Resumen HCE
+            </p>
+            <dl className="mt-5 grid gap-4 md:grid-cols-2">
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Medico responsable</dt>
+                <dd className="mt-1 text-sm text-ink">{profile.doctorName}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Responsable desde</dt>
+                <dd className="mt-1 text-sm text-ink">{formatDate(profile.responsibleSince)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Direccion</dt>
+                <dd className="mt-1 text-sm text-ink">{profile.address}</dd>
+              </div>
+              <div>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Ultimo control</dt>
+                <dd className="mt-1 text-sm text-ink">{formatDateTime(profile.lastReviewAt)}</dd>
+              </div>
+            </dl>
+            <div className="mt-5">
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Plan vigente</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.carePlanSummary}</p>
             </div>
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel>
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Alarmas y ultima valoracion
-          </p>
-          <div className="mt-4 space-y-4">
-            <div className="flex flex-wrap gap-2">
+          <Panel>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Alarmas
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
               {profile.alarmSignals.map((signal) => (
                 <Badge key={signal} tone="warning">
                   {signal}
                 </Badge>
               ))}
             </div>
+
             {profile.lastAssessmentSummary ? (
-              <div className="rounded-[1.25rem] bg-accent-soft p-4">
+              <div className="mt-5 rounded-xl bg-accent-soft p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-strong">
-                  Ultima valoracion clinica
+                  Ultima valoracion
                 </p>
                 <p className="mt-2 text-sm leading-6 text-ink">
                   {profile.lastAssessmentSummary}
                 </p>
               </div>
             ) : null}
-            <div className="rounded-[1.25rem] border border-border bg-white/70 p-4 text-sm leading-6 text-muted">
+
+            <div className="mt-4 rounded-xl border border-border bg-white/70 p-4 text-sm leading-6 text-muted">
               <p>
                 <span className="font-semibold text-ink">Contacto de emergencia:</span>{" "}
                 {profile.emergencyContactName}
               </p>
               <p className="mt-1">{formatPhone(profile.emergencyContactPhone)}</p>
             </div>
-          </div>
-        </Panel>
-      </section>
+          </Panel>
+        </section>
+      ) : null}
 
-      <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
+      {/* Tab: Valoracion */}
+      {activeTab === "valoracion" ? (
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Antecedentes y valoracion multidimensional
+            Valoracion multidimensional
           </p>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Condiciones activas
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-ink">
-                {profile.conditions.join(", ")}
-              </p>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Condiciones activas</h3>
+              <p className="mt-2 text-sm leading-6 text-ink">{profile.conditions.join(", ")}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Entorno
-              </h3>
-              <p className="mt-2 text-sm leading-6 text-ink">
-                {profile.livingArrangement}
-              </p>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Entorno</h3>
+              <p className="mt-2 text-sm leading-6 text-ink">{profile.livingArrangement}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Funcionalidad
-              </h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Dependencia</h3>
+              <p className="mt-2 text-sm leading-6 text-ink">{dependencyLabels[profile.dependencyLevel]}</p>
+            </div>
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Funcionalidad</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.functionalStatus}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Cognicion
-              </h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Cognicion</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.cognitiveStatus}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Estado afectivo
-              </h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Estado afectivo</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.affectiveStatus}</p>
             </div>
             <div>
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Soporte social
-              </h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Soporte social</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.socialStatus}</p>
             </div>
-            <div className="md:col-span-2">
-              <h3 className="text-sm font-semibold uppercase tracking-[0.12em] text-muted">
-                Nutricion
-              </h3>
+            <div>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nutricion</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.nutritionStatus}</p>
             </div>
           </div>
         </Panel>
+      ) : null}
 
+      {/* Tab: Red de apoyo */}
+      {activeTab === "apoyo" ? (
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Red de apoyo
           </p>
           <div className="mt-4 space-y-3">
             {profile.primaryCaregiver ? (
-              <div className="rounded-[1.1rem] border border-border bg-white/80 px-4 py-3">
+              <div className="rounded-xl border border-border bg-white/80 px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold text-ink">
                     {profile.primaryCaregiver.fullName}
@@ -314,11 +316,11 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
             ) : null}
 
             {profile.caregivers
-              .filter((caregiver) => !caregiver.isPrimary)
+              .filter((c) => !c.isPrimary)
               .map((caregiver) => (
                 <div
                   key={caregiver.id}
-                  className="rounded-[1.1rem] border border-border bg-white/80 px-4 py-3"
+                  className="rounded-xl border border-border bg-white/80 px-4 py-3"
                 >
                   <p className="font-semibold text-ink">{caregiver.fullName}</p>
                   <p className="mt-1 text-sm text-muted">
@@ -328,9 +330,10 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               ))}
           </div>
         </Panel>
-      </section>
+      ) : null}
 
-      <section className="grid gap-6 xl:grid-cols-[0.96fr_1.04fr]">
+      {/* Tab: Medicacion */}
+      {activeTab === "medicacion" ? (
         <div className="space-y-6">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
@@ -340,50 +343,43 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
           </div>
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Alertas activas
-            </p>
-            <AlertList items={profile.alerts} />
-          </div>
-        </div>
-
-        <div className="space-y-6">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
               Ultimas mediciones
             </p>
             <MeasurementGrid items={profile.measurements} />
           </div>
+        </div>
+      ) : null}
+
+      {/* Tab: Historial */}
+      {activeTab === "historial" ? (
+        <div className="space-y-6">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Evolucion reciente
+              Alertas activas
             </p>
-            <TimelineList
-              items={profile.recentIncidents}
-              emptyTitle="Sin incidencias recientes"
-              emptyDescription="Sin incidencias abiertas."
-            />
+            <AlertList items={profile.alerts} showPatientName={false} />
+          </div>
+          <div>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Cronologia clinica
+            </p>
+            <TimelineList items={profile.timeline} />
           </div>
         </div>
-      </section>
+      ) : null}
 
-      <section>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Cronologia clinica
-        </p>
-        <TimelineList items={profile.timeline} />
-      </section>
-
+      {/* Informe IA (condicional) */}
       {reportOpen ? (
         <section>
           <div className="mb-3 flex items-center justify-between">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Informe clinico generado por IA
+              Informe generado por IA
             </p>
             <Button tone="ghost" size="sm" onClick={() => setReportOpen(false)}>
               Cerrar
             </Button>
           </div>
-          <Panel className="bg-gradient-to-br from-white to-accent-soft">
+          <Panel>
             <p className="whitespace-pre-wrap text-sm leading-7 text-ink">
               {reportText || (generatingReport ? "Generando informe..." : "")}
             </p>
@@ -391,6 +387,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
         </section>
       ) : null}
 
+      {/* Chat flotante */}
       <PatientChatPanel profile={profile} />
     </div>
   );

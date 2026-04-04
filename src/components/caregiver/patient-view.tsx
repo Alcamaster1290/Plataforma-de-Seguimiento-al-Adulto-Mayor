@@ -15,7 +15,6 @@ import {
 } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientProfileView } from "@/lib/selectors/queries";
-import { formatPhone } from "@/lib/utils/format";
 
 export function CaregiverPatientView({ patientId }: { patientId: string }) {
   const { state, hydrated } = useDemoData();
@@ -34,23 +33,15 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
 
   return (
     <div className="space-y-6">
-      <Panel className="bg-gradient-to-br from-white to-success-soft">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {profile.primaryCaregiver?.isPrimary ? (
-              <Badge tone="accent">Paciente a cargo</Badge>
-            ) : null}
-            <Badge tone="neutral">{profile.district}</Badge>
-          </div>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
           <h2 className="font-display text-4xl text-ink">{profile.patientName}</h2>
-          <p className="text-sm leading-6 text-muted">Indicaciones activas y contacto rapido.</p>
-          <div className="flex flex-wrap gap-3">
-            <Link href={`/caregiver/report/${patientId}`} className={buttonStyles()}>
-              Registrar
-            </Link>
-          </div>
+          <p className="mt-2 text-sm leading-6 text-muted">{profile.carePlanSummary}</p>
         </div>
-      </Panel>
+        <Link href={`/caregiver/report/${patientId}`} className={buttonStyles({ tone: "primary" })}>
+          Registrar
+        </Link>
+      </div>
 
       <section className="grid gap-6 xl:grid-cols-[0.92fr_1.08fr]">
         <div className="space-y-6">
@@ -59,23 +50,16 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
               Indicaciones
             </p>
             <div className="mt-4 space-y-3 text-sm leading-6 text-muted">
-              <p>{profile.carePlanSummary}</p>
               <p>
                 <span className="font-semibold text-ink">Entorno:</span>{" "}
                 {profile.livingArrangement}
-              </p>
-              <p>
-                <span className="font-semibold text-ink">Apoyo:</span>{" "}
-                {profile.primaryCaregiver
-                  ? formatPhone(profile.primaryCaregiver.phone)
-                  : "Sin registrar"}
               </p>
             </div>
           </Panel>
 
           <Panel>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Alarmas
+              Alarmas y alertas
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {profile.alarmSignals.map((item) => (
@@ -84,14 +68,21 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
                 </Badge>
               ))}
             </div>
+            {profile.alerts.length > 0 ? (
+              <div className="mt-4">
+                <AlertList items={profile.alerts} showPatientName={false} />
+              </div>
+            ) : null}
           </Panel>
 
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Alertas
+          <Panel>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Medico responsable
             </p>
-            <AlertList items={profile.alerts} />
-          </div>
+            <div className="mt-3 text-sm leading-6 text-muted">
+              <p className="font-semibold text-ink">{profile.doctorName}</p>
+            </div>
+          </Panel>
         </div>
 
         <div className="space-y-6">
@@ -108,16 +99,6 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
             </p>
             <MeasurementGrid items={profile.measurements} />
           </div>
-
-          <Panel>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Medico
-            </p>
-            <div className="mt-4 text-sm leading-6 text-muted">
-              <p className="font-semibold text-ink">{profile.doctorName}</p>
-              <p>{profile.doctorSpecialty}</p>
-            </div>
-          </Panel>
         </div>
       </section>
     </div>

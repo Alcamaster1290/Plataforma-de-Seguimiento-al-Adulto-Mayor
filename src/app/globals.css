@@ -54,9 +54,7 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at top left, color-mix(in oklab, var(--accent-soft) 58%, transparent) 0%, transparent 32%),
-    linear-gradient(180deg, color-mix(in oklab, var(--canvas) 68%, white) 0%, var(--canvas) 28%, color-mix(in oklab, var(--canvas) 90%, var(--accent-soft)) 100%);
+  background: var(--canvas);
   color: var(--ink);
   font-family: var(--font-sans), sans-serif;
   min-height: 100vh;

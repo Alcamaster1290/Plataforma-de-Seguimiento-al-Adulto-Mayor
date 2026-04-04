@@ -24,20 +24,11 @@ const sexLabels = {
   male: "Masculino",
 };
 
-function RecordField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[1.05rem] border border-border bg-white/78 px-4 py-3">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-semibold leading-6 text-ink">{value}</p>
-    </div>
+    <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+      {children}
+    </p>
   );
 }
 
@@ -112,35 +103,52 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
       <div className="space-y-6">
-        <Panel className="bg-gradient-to-br from-white to-danger-soft">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-danger">
-            Nota de evolucion HCE
+        <Panel>
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+            Nota de evolucion
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
-          <p className="mt-3 text-sm leading-6 text-muted">
-            Registro de evolucion, conducta y proxima revision.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {profile.alerts.map((alert) => (
-              <Badge key={alert.id} tone="danger">
-                {alert.title}
-              </Badge>
-            ))}
-          </div>
+          {profile.alerts.length > 0 ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {profile.alerts.map((alert) => (
+                <Badge key={alert.id} tone="danger">
+                  {alert.title}
+                </Badge>
+              ))}
+            </div>
+          ) : null}
         </Panel>
 
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Cabecera clinica
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <RecordField label="DNI" value={profile.nationalId} />
-            <RecordField label="Sexo" value={sexLabels[profile.sex]} />
-            <RecordField label="Edad" value={`${profile.age} anos`} />
-            <RecordField label="Nacimiento" value={formatDate(profile.birthDate)} />
-            <RecordField label="Ultimo control" value={formatDateTime(profile.lastReviewAt)} />
-            <RecordField label="Proxima revision" value={formatDateTime(profile.nextReviewAt)} />
-          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">DNI</dt>
+              <dd className="mt-1 font-semibold text-ink">{profile.nationalId}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Sexo</dt>
+              <dd className="mt-1 font-semibold text-ink">{sexLabels[profile.sex]}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Edad</dt>
+              <dd className="mt-1 font-semibold text-ink">{profile.age} anos</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nacimiento</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDate(profile.birthDate)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Ultimo control</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.lastReviewAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Proxima revision</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.nextReviewAt)}</dd>
+            </div>
+          </dl>
         </Panel>
 
         <Panel>
@@ -226,71 +234,92 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
           title="Motivo y evolucion"
           description="Contacto, sintomas, hallazgos y conducta."
         >
-          <Select
-            value={form.contactType}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                contactType: event.target.value as typeof current.contactType,
-              }))
-            }
-          >
-            {Object.entries(contactTypeLabels)
-              .filter(([value]) => value !== "caregiver_report" && value !== "patient_report")
-              .map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-          </Select>
-          <Textarea
-            value={form.changesSinceLast}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                changesSinceLast: event.target.value,
-              }))
-            }
-            placeholder="Cambios desde el ultimo control"
-          />
-          <Textarea
-            value={form.newSymptoms}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, newSymptoms: event.target.value }))
-            }
-            placeholder="Sintomas nuevos"
-          />
-          <Textarea
-            value={form.adherence}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, adherence: event.target.value }))
-            }
-            placeholder="Adherencia a tratamiento y recomendaciones"
-          />
-          <Textarea
-            value={form.observations}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, observations: event.target.value }))
-            }
-            placeholder="Hallazgos u observaciones"
-          />
-          <Textarea
-            value={form.clinicalDecision}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                clinicalDecision: event.target.value,
-              }))
-            }
-            placeholder="Conducta clinica"
-          />
-          <Input
-            type="datetime-local"
-            value={form.nextReviewAt}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, nextReviewAt: event.target.value }))
-            }
-          />
+          <div>
+            <FieldLabel>Tipo de contacto</FieldLabel>
+            <Select
+              value={form.contactType}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  contactType: event.target.value as typeof current.contactType,
+                }))
+              }
+            >
+              {Object.entries(contactTypeLabels)
+                .filter(([value]) => value !== "caregiver_report" && value !== "patient_report")
+                .map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+            </Select>
+          </div>
+          <div>
+            <FieldLabel>Cambios desde el ultimo control</FieldLabel>
+            <Textarea
+              value={form.changesSinceLast}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  changesSinceLast: event.target.value,
+                }))
+              }
+              placeholder="Evolucion clinica, cambios en el estado general"
+            />
+          </div>
+          <div>
+            <FieldLabel>Sintomas nuevos</FieldLabel>
+            <Textarea
+              value={form.newSymptoms}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, newSymptoms: event.target.value }))
+              }
+              placeholder="Sintomas reportados por el paciente o el cuidador"
+            />
+          </div>
+          <div>
+            <FieldLabel>Adherencia al tratamiento</FieldLabel>
+            <Textarea
+              value={form.adherence}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, adherence: event.target.value }))
+              }
+              placeholder="Cumplimiento de medicacion y recomendaciones"
+            />
+          </div>
+          <div>
+            <FieldLabel>Hallazgos u observaciones</FieldLabel>
+            <Textarea
+              value={form.observations}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, observations: event.target.value }))
+              }
+              placeholder="Notas clinicas del medico durante el contacto"
+            />
+          </div>
+          <div>
+            <FieldLabel>Conducta clinica</FieldLabel>
+            <Textarea
+              value={form.clinicalDecision}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  clinicalDecision: event.target.value,
+                }))
+              }
+              placeholder="Decision medica, ajustes de tratamiento, derivaciones"
+            />
+          </div>
+          <div>
+            <FieldLabel>Proxima revision</FieldLabel>
+            <Input
+              type="datetime-local"
+              value={form.nextReviewAt}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, nextReviewAt: event.target.value }))
+              }
+            />
+          </div>
         </FormSection>
 
         <FormSection
@@ -307,73 +336,91 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
           </label>
           {createTask ? (
             <div className="space-y-4">
-              <Select
-                value={form.caregiverId}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    caregiverId: event.target.value,
-                  }))
-                }
-              >
-                {caregivers.map((caregiver) => (
-                  <option key={caregiver.id} value={caregiver.id}>
-                    {caregiver.fullName}
-                  </option>
-                ))}
-              </Select>
-              <Input
-                value={form.taskTitle}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, taskTitle: event.target.value }))
-                }
-                placeholder="Titulo de la tarea"
-              />
-              <Textarea
-                value={form.taskDescription}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    taskDescription: event.target.value,
-                  }))
-                }
-                placeholder="Actividad solicitada al cuidador"
-              />
-              <div className="grid gap-4 md:grid-cols-2">
+              <div>
+                <FieldLabel>Cuidador asignado</FieldLabel>
                 <Select
-                  value={form.taskPriority}
+                  value={form.caregiverId}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      taskPriority: event.target.value as typeof current.taskPriority,
+                      caregiverId: event.target.value,
                     }))
                   }
                 >
-                  <option value="routine">Rutina</option>
-                  <option value="attention">Atencion</option>
-                  <option value="urgent">Urgente</option>
+                  {caregivers.map((caregiver) => (
+                    <option key={caregiver.id} value={caregiver.id}>
+                      {caregiver.fullName}
+                    </option>
+                  ))}
                 </Select>
+              </div>
+              <div>
+                <FieldLabel>Titulo de la tarea</FieldLabel>
                 <Input
-                  type="datetime-local"
-                  value={form.taskDueDate}
+                  value={form.taskTitle}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, taskTitle: event.target.value }))
+                  }
+                  placeholder="Descripcion breve de la tarea"
+                />
+              </div>
+              <div>
+                <FieldLabel>Actividad solicitada</FieldLabel>
+                <Textarea
+                  value={form.taskDescription}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      taskDueDate: event.target.value,
+                      taskDescription: event.target.value,
                     }))
                   }
+                  placeholder="Que debe hacer el cuidador"
                 />
               </div>
-              <Textarea
-                value={form.taskInstructions}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    taskInstructions: event.target.value,
-                  }))
-                }
-                placeholder="Indicaciones para el cuidador"
-              />
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <FieldLabel>Prioridad</FieldLabel>
+                  <Select
+                    value={form.taskPriority}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        taskPriority: event.target.value as typeof current.taskPriority,
+                      }))
+                    }
+                  >
+                    <option value="routine">Rutina</option>
+                    <option value="attention">Atencion</option>
+                    <option value="urgent">Urgente</option>
+                  </Select>
+                </div>
+                <div>
+                  <FieldLabel>Fecha limite</FieldLabel>
+                  <Input
+                    type="datetime-local"
+                    value={form.taskDueDate}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        taskDueDate: event.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+              <div>
+                <FieldLabel>Indicaciones para el cuidador</FieldLabel>
+                <Textarea
+                  value={form.taskInstructions}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      taskInstructions: event.target.value,
+                    }))
+                  }
+                  placeholder="Instrucciones especificas o condiciones de escalada"
+                />
+              </div>
             </div>
           ) : null}
         </FormSection>
@@ -393,78 +440,85 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
           {createAlert ? (
             <div className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
-                <Select
-                  value={form.alertSeverity}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      alertSeverity: event.target.value as typeof current.alertSeverity,
-                    }))
-                  }
-                >
-                  <option value="medium">Moderada</option>
-                  <option value="high">Alta</option>
-                  <option value="critical">Critica</option>
-                </Select>
-                <Select
-                  value={form.alertCategory}
-                  onChange={(event) =>
-                    setForm((current) => ({
-                      ...current,
-                      alertCategory: event.target.value as typeof current.alertCategory,
-                    }))
-                  }
-                >
-                  <option value="clinical">Clinica</option>
-                  <option value="adherence">Adherencia</option>
-                  <option value="social">Social</option>
-                  <option value="fall_risk">Caidas</option>
-                  <option value="medication">Medicacion</option>
-                </Select>
+                <div>
+                  <FieldLabel>Severidad</FieldLabel>
+                  <Select
+                    value={form.alertSeverity}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        alertSeverity: event.target.value as typeof current.alertSeverity,
+                      }))
+                    }
+                  >
+                    <option value="medium">Moderada</option>
+                    <option value="high">Alta</option>
+                    <option value="critical">Critica</option>
+                  </Select>
+                </div>
+                <div>
+                  <FieldLabel>Categoria</FieldLabel>
+                  <Select
+                    value={form.alertCategory}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        alertCategory: event.target.value as typeof current.alertCategory,
+                      }))
+                    }
+                  >
+                    <option value="clinical">Clinica</option>
+                    <option value="adherence">Adherencia</option>
+                    <option value="social">Social</option>
+                    <option value="fall_risk">Caidas</option>
+                    <option value="medication">Medicacion</option>
+                  </Select>
+                </div>
               </div>
-              <Input
-                value={form.alertTitle}
-                onChange={(event) =>
-                  setForm((current) => ({ ...current, alertTitle: event.target.value }))
-                }
-                placeholder="Titulo de la alerta"
-              />
-              <Textarea
-                value={form.alertDescription}
-                onChange={(event) =>
-                  setForm((current) => ({
-                    ...current,
-                    alertDescription: event.target.value,
-                  }))
-                }
-                placeholder="Justificacion y accion esperada"
-              />
+              <div>
+                <FieldLabel>Titulo de la alerta</FieldLabel>
+                <Input
+                  value={form.alertTitle}
+                  onChange={(event) =>
+                    setForm((current) => ({ ...current, alertTitle: event.target.value }))
+                  }
+                  placeholder="Descripcion breve del motivo"
+                />
+              </div>
+              <div>
+                <FieldLabel>Justificacion y accion esperada</FieldLabel>
+                <Textarea
+                  value={form.alertDescription}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      alertDescription: event.target.value,
+                    }))
+                  }
+                  placeholder="Contexto clinico y que se espera resolver"
+                />
+              </div>
             </div>
           ) : null}
         </FormSection>
 
-        <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">
-              Guarda la nota de evolucion y actualiza la HCE.
-            </p>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                tone="secondary"
-                onClick={suggestWithClaude}
-                disabled={suggesting}
-              >
-                {suggesting ? "Redactando..." : "Redactar con Claude"}
-              </Button>
-              <Button type="submit">Guardar seguimiento</Button>
-              <Link
-                href={`/doctor/patients/${patientId}`}
-                className={buttonStyles({ tone: "secondary" })}
-              >
-                Cancelar
-              </Link>
-            </div>
+        <div className="sticky bottom-4 z-10 rounded-xl border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button
+              type="button"
+              tone="secondary"
+              onClick={suggestWithClaude}
+              disabled={suggesting}
+            >
+              {suggesting ? "Redactando..." : "Redactar con Claude"}
+            </Button>
+            <Button type="submit">Guardar seguimiento</Button>
+            <Link
+              href={`/doctor/patients/${patientId}`}
+              className={buttonStyles({ tone: "secondary" })}
+            >
+              Cancelar
+            </Link>
           </div>
         </div>
       </form>

@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import {
-  Badge,
   EmptyState,
   LoadingPanel,
   Panel,
@@ -30,17 +29,12 @@ export function PatientHomeView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="bg-gradient-to-br from-white to-warning-soft">
-        <div className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
-            Inicio del paciente
-          </p>
-          <h2 className="font-display text-4xl text-ink">{home.patientName}</h2>
-          <p className="text-sm leading-6 text-muted">
-            Revision {relativeLabel(home.nextReviewAt).toLowerCase()}.
-          </p>
-        </div>
-      </Panel>
+      <div>
+        <h2 className="font-display text-4xl text-ink">{home.patientName}</h2>
+        <p className="mt-2 text-sm text-muted">
+          Proxima revision {relativeLabel(home.nextReviewAt).toLowerCase()}.
+        </p>
+      </div>
 
       <Panel>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
@@ -49,7 +43,7 @@ export function PatientHomeView() {
         <p className="mt-3 text-2xl font-semibold text-ink">
           {formatDateTime(home.nextReviewAt)}
         </p>
-        <p className="mt-2 text-sm text-muted">{home.carePlanSummary}</p>
+        <p className="mt-2 text-sm leading-6 text-muted">{home.carePlanSummary}</p>
       </Panel>
 
       <Panel>
@@ -60,7 +54,7 @@ export function PatientHomeView() {
           {home.medications.map((item) => (
             <div
               key={item.id}
-              className="rounded-[1.15rem] border border-border bg-white/80 px-4 py-3"
+              className="rounded-xl border border-border bg-white/80 px-4 py-3"
             >
               <p className="font-semibold text-ink">{item.medication}</p>
               <p className="mt-1 text-sm text-muted">
@@ -73,21 +67,7 @@ export function PatientHomeView() {
 
       <Panel>
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Plan de hoy
-        </p>
-        <p className="mt-4 text-sm leading-6 text-muted">{home.carePlanSummary}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {home.alarmSignals.map((signal) => (
-            <Badge key={signal} tone="warning">
-              {signal}
-            </Badge>
-          ))}
-        </div>
-      </Panel>
-
-      <Panel className="bg-danger-soft">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-danger">
-          Necesito ayuda
+          Pedir ayuda
         </p>
         <p className="mt-3 text-sm leading-6 text-muted">
           Llama a {home.helpContact.doctorName} al {formatPhone(home.helpContact.doctorPhone)}

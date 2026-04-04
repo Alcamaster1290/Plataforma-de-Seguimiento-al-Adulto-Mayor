@@ -51,77 +51,42 @@ export function DoctorDashboardView() {
 
   return (
     <div className="space-y-6">
-      <section className="grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-        <Panel className="overflow-hidden bg-gradient-to-br from-white to-accent-soft">
-          <div className="space-y-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
-                Dashboard medico
-              </p>
-              <h2 className="mt-3 font-display text-4xl leading-tight text-ink">
-                {dashboard.doctorName}
-              </h2>
-            </div>
-            <p className="max-w-2xl text-sm leading-7 text-muted">
-              Casos, alertas y vencimientos de hoy.
-            </p>
-          </div>
-        </Panel>
-
-        <Panel className="bg-white/80">
-          <div className="space-y-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Plan base
-            </p>
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="font-display text-5xl text-ink">{dashboard.activePatients}</p>
-                <p className="mt-2 text-sm text-muted">
-                  sobre un tope comercial de {dashboard.panelLimit}
-                </p>
-              </div>
-              <Badge tone="accent">Preparado para escalar</Badge>
-            </div>
-          </div>
-        </Panel>
+      <section className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h2 className="font-display text-4xl text-ink">{dashboard.doctorName}</h2>
+          <p className="mt-1 text-sm text-muted">
+            {dashboard.activePatients} pacientes activos
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-3">
+          {dashboard.openAlerts > 0 ? (
+            <Badge tone="danger">{dashboard.openAlerts} alertas abiertas</Badge>
+          ) : null}
+          {dashboard.overdueFollowUps > 0 ? (
+            <Badge tone="warning">{dashboard.overdueFollowUps} seguimientos vencidos</Badge>
+          ) : null}
+        </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          label="Pacientes activos"
-          value={dashboard.activePatients}
-          detail="Panel activo"
-          tone="accent"
-        />
+      <section className="grid gap-4 md:grid-cols-2">
         <StatCard
           label="Alertas abiertas"
           value={dashboard.openAlerts}
-          detail="Con accion sugerida"
           tone="danger"
         />
         <StatCard
           label="Seguimientos vencidos"
           value={dashboard.overdueFollowUps}
-          detail="Para contactar"
           tone="warning"
-        />
-        <StatCard
-          label="Tareas pendientes"
-          value={dashboard.pendingTasks}
-          detail="En cuidadores"
-          tone="success"
         />
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel>
           <div className="mb-5 flex items-center justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-                Pacientes priorizados
-              </p>
-              <h3 className="mt-2 font-display text-3xl text-ink">Prioridad de hoy</h3>
-            </div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Prioridad de hoy
+            </p>
             <Link href="/doctor/patients" className={buttonStyles({ tone: "secondary" })}>
               Ver cartera
             </Link>
@@ -131,33 +96,26 @@ export function DoctorDashboardView() {
             {dashboard.prioritizedPatients.map((patient) => (
               <article
                 key={patient.id}
-                className="grid gap-4 rounded-[1.5rem] border border-border bg-white/80 p-4 md:grid-cols-[1fr_auto]"
+                className="grid gap-4 rounded-2xl border border-border bg-white/80 p-4 md:grid-cols-[1fr_auto]"
               >
-                <div className="space-y-3">
+                <div className="space-y-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <RiskBadge risk={patient.riskLevel} />
-                    <Badge tone="neutral">
-                      {dependencyLabels[patient.dependencyLevel]}
-                    </Badge>
                     {patient.openAlertCount > 0 ? (
                       <Badge tone="danger">{patient.openAlertCount} alertas</Badge>
                     ) : null}
                   </div>
 
                   <div>
-                    <h4 className="text-lg font-semibold text-ink">{patient.fullName}</h4>
+                    <h4 className="text-base font-semibold text-ink">{patient.fullName}</h4>
                     <p className="text-sm text-muted">
-                      {patient.age} anos / {patient.district} / {patient.statusLabel}
+                      {patient.age} anos · {patient.district} · {patient.statusLabel}
                     </p>
                   </div>
 
-                  <div className="text-sm leading-6 text-muted">
-                    <p>Cuidadores: {patient.caregiverNames.join(", ")}</p>
-                    <p>
-                      Ultimo contacto: {formatDateTime(patient.lastReviewAt)} / Proxima revision:{" "}
-                      {relativeLabel(patient.nextReviewAt)}
-                    </p>
-                  </div>
+                  <p className="text-sm text-muted">
+                    Proxima revision: {relativeLabel(patient.nextReviewAt)}
+                  </p>
                 </div>
 
                 <div className="flex flex-col justify-between gap-3 md:items-end">
@@ -171,7 +129,7 @@ export function DoctorDashboardView() {
                     href={`/doctor/follow-up/${patient.id}`}
                     className={buttonStyles({ tone: "secondary" })}
                   >
-                    Registrar seguimiento
+                    Seguimiento
                   </Link>
                 </div>
               </article>
@@ -196,28 +154,20 @@ export function DoctorDashboardView() {
                 <Link
                   key={review.patientId}
                   href={`/doctor/patients/${review.patientId}`}
-                  className="flex items-center justify-between rounded-[1.2rem] border border-border bg-white/70 px-4 py-3 transition hover:border-accent hover:bg-accent-soft"
+                  className="flex items-center justify-between rounded-xl border border-border bg-white/70 px-4 py-3 transition hover:border-accent hover:bg-accent-soft"
                 >
                   <div>
                     <p className="font-semibold text-ink">{review.patientName}</p>
                     <p className="text-sm text-muted">{review.frequencyLabel}</p>
                   </div>
-                  <div className="text-right text-sm text-muted">
-                    <p>{formatDateTime(review.nextReviewAt)}</p>
-                    <p>{relativeLabel(review.nextReviewAt)}</p>
-                  </div>
+                  <p className="text-right text-sm text-muted">
+                    {formatDateTime(review.nextReviewAt)}
+                  </p>
                 </Link>
               ))}
             </div>
           </Panel>
         </div>
-      </section>
-
-      <section>
-        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Cambios recientes
-        </p>
-        <TimelineList items={dashboard.recentChanges} />
       </section>
     </div>
   );

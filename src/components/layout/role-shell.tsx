@@ -91,14 +91,13 @@ export function RoleShell({
                 Demo roles
               </Link>
 
-              <div className={cn("rounded-[1.5rem] p-4", meta.surface)}>
+              <div className={cn("rounded-xl p-4", meta.surface)}>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                   {meta.title}
                 </p>
                 <h1 className="mt-3 font-display text-3xl leading-tight text-ink">
                   {meta.heading}
                 </h1>
-                <p className="mt-3 text-sm leading-6 text-muted">{meta.caption}</p>
               </div>
             </div>
 
@@ -112,19 +111,13 @@ export function RoleShell({
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-12 w-full items-center justify-between rounded-[1.3rem] px-4 py-3 text-sm font-semibold transition",
+                      "inline-flex min-h-12 w-full items-center rounded-xl px-4 py-3 text-sm font-semibold transition",
                       active
-                        ? "bg-ink text-white shadow-[0_22px_34px_-22px_rgba(24,41,58,0.85)] ring-1 ring-[rgba(24,41,58,0.08)]"
-                        : "bg-white/72 text-ink ring-1 ring-border hover:-translate-y-px hover:bg-white hover:ring-border-strong",
+                        ? "bg-ink text-white"
+                        : "bg-white/72 text-ink ring-1 ring-border hover:bg-white hover:ring-border-strong",
                     )}
                   >
-                    <span>{item.label}</span>
-                    <span
-                      className={cn(
-                        "h-2.5 w-2.5 rounded-full transition",
-                        active ? "bg-white" : "bg-accent/50",
-                      )}
-                    />
+                    {item.label}
                   </Link>
                 );
               })}

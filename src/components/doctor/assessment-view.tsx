@@ -24,20 +24,11 @@ const sexLabels = {
   male: "Masculino",
 };
 
-function RecordField({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
+function FieldLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-[1.05rem] border border-border bg-white/78 px-4 py-3">
-      <p className="text-[0.72rem] font-semibold uppercase tracking-[0.14em] text-muted">
-        {label}
-      </p>
-      <p className="mt-2 text-sm font-semibold leading-6 text-ink">{value}</p>
-    </div>
+    <p className="mb-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+      {children}
+    </p>
   );
 }
 
@@ -102,17 +93,14 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[0.8fr_1.2fr]">
       <div className="space-y-6">
-        <Panel className="bg-gradient-to-br from-white to-accent-soft">
+        <Panel>
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Registro HCE / valoracion
+              Valoracion estructurada
             </p>
             <h2 className="font-display text-4xl text-ink">{profile.patientName}</h2>
-            <p className="text-sm leading-6 text-muted">
-              Valoracion estructurada del estado clinico y funcional.
-            </p>
           </div>
-          <div className="mt-5 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             <Badge
               tone={
                 profile.riskLevel === "critical" || profile.riskLevel === "high"
@@ -130,14 +118,32 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
             Cabecera clinica
           </p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <RecordField label="DNI" value={profile.nationalId} />
-            <RecordField label="Sexo" value={sexLabels[profile.sex]} />
-            <RecordField label="Edad" value={`${profile.age} anos`} />
-            <RecordField label="Nacimiento" value={formatDate(profile.birthDate)} />
-            <RecordField label="Ultimo control" value={formatDateTime(profile.lastReviewAt)} />
-            <RecordField label="Proxima revision" value={formatDateTime(profile.nextReviewAt)} />
-          </div>
+          <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">DNI</dt>
+              <dd className="mt-1 font-semibold text-ink">{profile.nationalId}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Sexo</dt>
+              <dd className="mt-1 font-semibold text-ink">{sexLabels[profile.sex]}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Edad</dt>
+              <dd className="mt-1 font-semibold text-ink">{profile.age} anos</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nacimiento</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDate(profile.birthDate)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Ultimo control</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.lastReviewAt)}</dd>
+            </div>
+            <div>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Proxima revision</dt>
+              <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.nextReviewAt)}</dd>
+            </div>
+          </dl>
         </Panel>
 
         <Panel>
@@ -195,192 +201,240 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
       >
         <FormSection title="Cabecera del registro" description="Tipo, fecha y resumen clinico.">
           <div className="grid gap-4 md:grid-cols-2">
-            <Select
-              value={form.type}
+            <div>
+              <FieldLabel>Tipo de valoracion</FieldLabel>
+              <Select
+                value={form.type}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    type: event.target.value as typeof current.type,
+                  }))
+                }
+              >
+                <option value="initial">Valoracion inicial</option>
+                <option value="reassessment">Revaloracion</option>
+              </Select>
+            </div>
+            <div>
+              <FieldLabel>Fecha de valoracion</FieldLabel>
+              <Input
+                type="datetime-local"
+                value={form.assessmentDate}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, assessmentDate: event.target.value }))
+                }
+              />
+            </div>
+          </div>
+          <div>
+            <FieldLabel>Resumen clinico actual</FieldLabel>
+            <Textarea
+              value={form.summary}
               onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  type: event.target.value as typeof current.type,
-                }))
+                setForm((current) => ({ ...current, summary: event.target.value }))
               }
-            >
-              <option value="initial">Valoracion inicial</option>
-              <option value="reassessment">Revaloracion</option>
-            </Select>
-            <Input
-              type="datetime-local"
-              value={form.assessmentDate}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, assessmentDate: event.target.value }))
-              }
+              placeholder="Estado general del paciente en esta valoracion"
             />
           </div>
-          <Textarea
-            value={form.summary}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, summary: event.target.value }))
-            }
-            placeholder="Resumen clinico actual"
-          />
-          <Textarea
-            value={form.antecedents}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, antecedents: event.target.value }))
-            }
-            placeholder="Antecedentes relevantes"
-          />
+          <div>
+            <FieldLabel>Antecedentes relevantes</FieldLabel>
+            <Textarea
+              value={form.antecedents}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, antecedents: event.target.value }))
+              }
+              placeholder="Condiciones, alergias, cirugias previas"
+            />
+          </div>
         </FormSection>
 
         <FormSection
-          title="Antecedentes y valoracion"
-          description="Valoracion geriatrica breve para decision clinica."
+          title="Valoracion geriatrica"
+          description="Dominios funcional, cognitivo, afectivo, social y nutricional."
         >
-          <Textarea
-            value={form.functionalDependency}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                functionalDependency: event.target.value,
-              }))
-            }
-            placeholder="Dependencia funcional"
-          />
-          <Textarea
-            value={form.fallRisk}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, fallRisk: event.target.value }))
-            }
-            placeholder="Riesgo de caidas"
-          />
-          <Textarea
-            value={form.cognition}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, cognition: event.target.value }))
-            }
-            placeholder="Cognicion"
-          />
-          <Textarea
-            value={form.affectiveState}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, affectiveState: event.target.value }))
-            }
-            placeholder="Estado afectivo"
-          />
-          <Textarea
-            value={form.socialSupport}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, socialSupport: event.target.value }))
-            }
-            placeholder="Soporte social"
-          />
-          <Textarea
-            value={form.nutrition}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, nutrition: event.target.value }))
-            }
-            placeholder="Nutricion"
-          />
-          <Textarea
-            value={form.geriatricSyndromes}
-            onChange={(event) =>
-              setForm((current) => ({
-                ...current,
-                geriatricSyndromes: event.target.value,
-              }))
-            }
-            placeholder="Sindromes geriatricos"
-          />
-          <Textarea
-            value={form.vitalSigns}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, vitalSigns: event.target.value }))
-            }
-            placeholder="Signos vitales y mediciones"
-          />
+          <div>
+            <FieldLabel>Dependencia funcional</FieldLabel>
+            <Textarea
+              value={form.functionalDependency}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  functionalDependency: event.target.value,
+                }))
+              }
+              placeholder="Indice de Barthel, AVD, AIVD"
+            />
+          </div>
+          <div>
+            <FieldLabel>Riesgo de caidas</FieldLabel>
+            <Textarea
+              value={form.fallRisk}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, fallRisk: event.target.value }))
+              }
+              placeholder="Antecedentes, escala de riesgo, entorno domiciliario"
+            />
+          </div>
+          <div>
+            <FieldLabel>Cognicion</FieldLabel>
+            <Textarea
+              value={form.cognition}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, cognition: event.target.value }))
+              }
+              placeholder="Mini-Mental, MMSE, observaciones clinicas"
+            />
+          </div>
+          <div>
+            <FieldLabel>Estado afectivo</FieldLabel>
+            <Textarea
+              value={form.affectiveState}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, affectiveState: event.target.value }))
+              }
+              placeholder="Escala Yesavage, ansiedad, afecto observado"
+            />
+          </div>
+          <div>
+            <FieldLabel>Soporte social</FieldLabel>
+            <Textarea
+              value={form.socialSupport}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, socialSupport: event.target.value }))
+              }
+              placeholder="Red de apoyo, convivencia, recursos disponibles"
+            />
+          </div>
+          <div>
+            <FieldLabel>Nutricion</FieldLabel>
+            <Textarea
+              value={form.nutrition}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, nutrition: event.target.value }))
+              }
+              placeholder="MNA, peso, IMC, habitos alimentarios"
+            />
+          </div>
+          <div>
+            <FieldLabel>Sindromes geriatricos</FieldLabel>
+            <Textarea
+              value={form.geriatricSyndromes}
+              onChange={(event) =>
+                setForm((current) => ({
+                  ...current,
+                  geriatricSyndromes: event.target.value,
+                }))
+              }
+              placeholder="Incontinencia, polifarmacia, ulceras, sarcopenia"
+            />
+          </div>
+          <div>
+            <FieldLabel>Signos vitales y mediciones</FieldLabel>
+            <Textarea
+              value={form.vitalSigns}
+              onChange={(event) =>
+                setForm((current) => ({ ...current, vitalSigns: event.target.value }))
+              }
+              placeholder="PA, FC, temperatura, glucemia, peso"
+            />
+          </div>
         </FormSection>
 
         <FormSection
           title="Impresion clinica y plan"
-          description="Riesgo, frecuencia y conducta posterior."
+          description="Riesgo, dependencia, frecuencia de control y conducta."
         >
           <div className="grid gap-4 md:grid-cols-2">
-            <Select
-              value={form.riskLevel}
+            <div>
+              <FieldLabel>Nivel de riesgo</FieldLabel>
+              <Select
+                value={form.riskLevel}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    riskLevel: event.target.value as typeof current.riskLevel,
+                  }))
+                }
+              >
+                {Object.entries(riskLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <FieldLabel>Nivel de dependencia</FieldLabel>
+              <Select
+                value={form.dependencyLevel}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    dependencyLevel: event.target.value as typeof current.dependencyLevel,
+                  }))
+                }
+              >
+                {Object.entries(dependencyLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div>
+              <FieldLabel>Frecuencia de control</FieldLabel>
+              <Input
+                value={form.controlFrequency}
+                onChange={(event) =>
+                  setForm((current) => ({
+                    ...current,
+                    controlFrequency: event.target.value,
+                  }))
+                }
+                placeholder="Ej. Semanal, Quincenal, Mensual"
+              />
+            </div>
+            <div>
+              <FieldLabel>Proxima revision</FieldLabel>
+              <Input
+                type="datetime-local"
+                value={form.nextReviewAt}
+                onChange={(event) =>
+                  setForm((current) => ({ ...current, nextReviewAt: event.target.value }))
+                }
+              />
+            </div>
+          </div>
+          <div>
+            <FieldLabel>Plan y conducta</FieldLabel>
+            <Textarea
+              value={form.followUpPlan}
               onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  riskLevel: event.target.value as typeof current.riskLevel,
-                }))
+                setForm((current) => ({ ...current, followUpPlan: event.target.value }))
               }
-            >
-              {Object.entries(riskLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-            <Select
-              value={form.dependencyLevel}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  dependencyLevel: event.target.value as typeof current.dependencyLevel,
-                }))
-              }
-            >
-              {Object.entries(dependencyLabels).map(([value, label]) => (
-                <option key={value} value={value}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-            <Input
-              value={form.controlFrequency}
-              onChange={(event) =>
-                setForm((current) => ({
-                  ...current,
-                  controlFrequency: event.target.value,
-                }))
-              }
-              placeholder="Frecuencia de control"
-            />
-            <Input
-              type="datetime-local"
-              value={form.nextReviewAt}
-              onChange={(event) =>
-                setForm((current) => ({ ...current, nextReviewAt: event.target.value }))
-              }
+              placeholder="Objetivos terapeuticos, indicaciones, derivaciones"
             />
           </div>
-          <Textarea
-            value={form.followUpPlan}
-            onChange={(event) =>
-              setForm((current) => ({ ...current, followUpPlan: event.target.value }))
-            }
-            placeholder="Plan y conducta"
-          />
         </FormSection>
 
-        <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-muted">Guarda la valoracion y actualiza la HCE.</p>
-            <div className="flex flex-wrap gap-3">
-              <Button
-                type="button"
-                tone="secondary"
-                onClick={suggestWithClaude}
-                disabled={suggesting}
-              >
-                {suggesting ? "Analizando..." : "Sugerir con Claude"}
-              </Button>
-              <Button type="submit">Guardar valoracion</Button>
-              <Link
-                href={`/doctor/patients/${patientId}`}
-                className={buttonStyles({ tone: "secondary" })}
-              >
-                Cancelar
-              </Link>
-            </div>
+        <div className="sticky bottom-4 z-10 rounded-xl border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
+          <div className="flex flex-wrap justify-end gap-3">
+            <Button
+              type="button"
+              tone="secondary"
+              onClick={suggestWithClaude}
+              disabled={suggesting}
+            >
+              {suggesting ? "Analizando..." : "Sugerir con Claude"}
+            </Button>
+            <Button type="submit">Guardar valoracion</Button>
+            <Link
+              href={`/doctor/patients/${patientId}`}
+              className={buttonStyles({ tone: "secondary" })}
+            >
+              Cancelar
+            </Link>
           </div>
         </div>
       </form>

@@ -21,13 +21,13 @@ export function buttonStyles({
 } = {}) {
   const tones: Record<ButtonTone, string> = {
     primary:
-      "bg-ink text-white shadow-[0_22px_34px_-22px_rgba(24,41,58,0.85)] ring-1 ring-[rgba(24,41,58,0.08)] hover:-translate-y-px hover:bg-accent-strong hover:shadow-[0_28px_40px_-22px_rgba(10,85,101,0.55)] active:translate-y-0 active:shadow-[0_18px_28px_-20px_rgba(24,41,58,0.75)] focus-visible:outline-accent",
+      "bg-ink text-white rounded-xl shadow-sm ring-1 ring-[rgba(24,41,58,0.08)] hover:bg-accent-strong focus-visible:outline-accent",
     secondary:
-      "bg-white text-ink shadow-[0_18px_28px_-24px_rgba(24,41,58,0.45)] ring-1 ring-border-strong hover:-translate-y-px hover:border-transparent hover:bg-accent-soft hover:text-accent-strong hover:shadow-[0_24px_32px_-24px_rgba(10,85,101,0.4)] active:translate-y-0 focus-visible:outline-accent",
+      "bg-white text-ink rounded-full ring-1 ring-border-strong hover:bg-accent-soft hover:text-accent-strong focus-visible:outline-accent",
     ghost:
-      "bg-transparent text-ink ring-1 ring-transparent hover:bg-white/80 hover:text-accent-strong focus-visible:outline-accent",
+      "bg-transparent text-ink rounded-full ring-1 ring-transparent hover:bg-white/80 hover:text-accent-strong focus-visible:outline-accent",
     danger:
-      "bg-danger text-white shadow-[0_22px_34px_-22px_rgba(170,67,43,0.6)] ring-1 ring-[rgba(170,67,43,0.1)] hover:-translate-y-px hover:brightness-[1.04] active:translate-y-0 focus-visible:outline-danger",
+      "bg-danger text-white rounded-xl shadow-sm ring-1 ring-[rgba(170,67,43,0.1)] hover:brightness-[1.04] focus-visible:outline-danger",
   };
 
   const sizes: Record<ButtonSize, string> = {
@@ -37,7 +37,7 @@ export function buttonStyles({
   };
 
   return cn(
-    "inline-flex shrink-0 items-center justify-center gap-2 rounded-full text-center font-semibold leading-none tracking-[0.01em] no-underline whitespace-nowrap transition duration-200 select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+    "inline-flex shrink-0 items-center justify-center gap-2 text-center font-semibold leading-none tracking-[0.01em] no-underline whitespace-nowrap transition duration-150 select-none focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
     tones[tone],
     sizes[size],
     fullWidth && "w-full",
@@ -76,7 +76,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "surface-shadow rounded-[1.7rem] border border-border bg-surface p-5 md:p-6",
+        "surface-shadow rounded-2xl border border-border bg-surface p-5 md:p-6",
         className,
       )}
     >
@@ -135,7 +135,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
     <input
       {...props}
       className={cn(
-        "min-h-11 w-full rounded-2xl border border-border bg-white/70 px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
+        "min-h-11 w-full rounded-lg border border-border bg-white/70 px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
         props.className,
       )}
     />
@@ -147,7 +147,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
     <select
       {...props}
       className={cn(
-        "min-h-11 w-full rounded-2xl border border-border bg-white/70 px-4 text-sm text-ink outline-none transition focus:border-accent focus:bg-white",
+        "min-h-11 w-full rounded-lg border border-border bg-white/70 px-4 text-sm text-ink outline-none transition focus:border-accent focus:bg-white",
         props.className,
       )}
     />
@@ -159,7 +159,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
     <textarea
       {...props}
       className={cn(
-        "min-h-28 w-full rounded-3xl border border-border bg-white/70 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
+        "min-h-28 w-full rounded-xl border border-border bg-white/70 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
         props.className,
       )}
     />
@@ -189,7 +189,7 @@ export function StatCard({
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
         {label}
       </p>
-      <p className="mt-4 font-display text-4xl font-semibold text-ink">{value}</p>
+      <p className="mt-4 text-4xl font-semibold text-ink">{value}</p>
       {detail ? <p className="mt-2 text-sm leading-6 text-muted">{detail}</p> : null}
     </Panel>
   );
@@ -223,7 +223,7 @@ export function LoadingPanel() {
       <div className="space-y-4 animate-pulse">
         <div className="h-4 w-32 rounded-full bg-surface-strong" />
         <div className="h-10 w-2/3 rounded-full bg-surface-strong" />
-        <div className="h-28 rounded-[1.25rem] bg-surface-strong" />
+        <div className="h-28 rounded-xl bg-surface-strong" />
       </div>
     </Panel>
   );

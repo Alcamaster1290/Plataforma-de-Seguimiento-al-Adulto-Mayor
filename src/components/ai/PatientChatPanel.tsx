@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Button, Input, Panel } from "@/components/ui/primitives";
+import { Button, Input } from "@/components/ui/primitives";
 import type { PatientProfileView } from "@/lib/selectors/queries";
 
 interface Message {
@@ -68,70 +68,76 @@ export function PatientChatPanel({ profile }: { profile: PatientProfileView }) {
   }
 
   return (
-    <section>
-      <div className="mb-3 flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-          Asistente Claude
-        </p>
-        <Button
-          tone={open ? "ghost" : "primary"}
-          size="sm"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? "Cerrar chat" : "Chat con Claude"}
-        </Button>
-      </div>
-
+    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
       {open ? (
-        <Panel>
-          <div className="flex flex-col gap-3">
-            <div className="h-72 space-y-3 overflow-y-auto pr-1">
-              {messages.length === 0 ? (
-                <p className="pt-8 text-center text-sm text-muted">
-                  Consulta sobre {profile.patientName} o solicita un análisis clínico.
-                </p>
-              ) : null}
-              {messages.map((msg, i) => (
-                <div
-                  key={i}
-                  className={`rounded-[1.1rem] px-4 py-3 text-sm leading-6 whitespace-pre-wrap ${
-                    msg.role === "user"
-                      ? "ml-8 bg-ink text-white"
-                      : "mr-8 bg-accent-soft text-ink"
-                  }`}
-                >
-                  {msg.content ||
-                    (generating && i === messages.length - 1 ? "..." : "")}
-                </div>
-              ))}
-              <div ref={bottomRef} />
-            </div>
-
-            <div className="flex gap-2">
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    sendMessage();
-                  }
-                }}
-                placeholder="Pregunta sobre el paciente..."
-                disabled={generating}
-              />
-              <Button
-                tone="primary"
-                size="sm"
-                onClick={sendMessage}
-                disabled={generating || !input.trim()}
-              >
-                {generating ? "..." : "Enviar"}
-              </Button>
-            </div>
+        <div className="flex w-[min(420px,calc(100vw-3rem))] flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-xl">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold text-ink">
+              Claude · {profile.patientName}
+            </p>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-xs text-muted hover:text-ink"
+            >
+              Cerrar
+            </button>
           </div>
-        </Panel>
+
+          <div className="h-72 space-y-3 overflow-y-auto thin-scrollbar pr-1">
+            {messages.length === 0 ? (
+              <p className="pt-8 text-center text-sm text-muted">
+                Consulta sobre este paciente o pide un análisis clínico.
+              </p>
+            ) : null}
+            {messages.map((msg, i) => (
+              <div
+                key={i}
+                className={`rounded-xl px-3 py-2 text-sm leading-6 whitespace-pre-wrap ${
+                  msg.role === "user"
+                    ? "ml-8 bg-ink text-white"
+                    : "mr-8 bg-accent-soft text-ink"
+                }`}
+              >
+                {msg.content ||
+                  (generating && i === messages.length - 1 ? "…" : "")}
+              </div>
+            ))}
+            <div ref={bottomRef} />
+          </div>
+
+          <div className="flex gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  sendMessage();
+                }
+              }}
+              placeholder="Pregunta sobre el paciente…"
+              disabled={generating}
+            />
+            <Button
+              tone="primary"
+              size="sm"
+              onClick={sendMessage}
+              disabled={generating || !input.trim()}
+            >
+              {generating ? "…" : "Enviar"}
+            </Button>
+          </div>
+        </div>
       ) : null}
-    </section>
+
+      <Button
+        tone={open ? "secondary" : "primary"}
+        size="sm"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? "Cerrar chat" : "Chat con Claude"}
+      </Button>
+    </div>
   );
 }
