@@ -21,19 +21,19 @@ export function buttonStyles({
 } = {}) {
   const tones: Record<ButtonTone, string> = {
     primary:
-      "bg-ink text-white rounded-xl shadow-sm ring-1 ring-[rgba(24,41,58,0.08)] hover:bg-accent-strong focus-visible:outline-accent",
+      "rounded-2xl bg-ink text-white shadow-[0_22px_38px_-26px_rgba(20,34,62,0.92)] ring-1 ring-[rgba(20,34,62,0.12)] hover:-translate-y-[1px] hover:bg-accent-strong active:translate-y-0 focus-visible:outline-accent",
     secondary:
-      "bg-white text-ink rounded-full ring-1 ring-border-strong hover:bg-accent-soft hover:text-accent-strong focus-visible:outline-accent",
+      "rounded-2xl bg-white/92 text-ink shadow-[0_16px_28px_-28px_rgba(20,34,62,0.45)] ring-1 ring-border hover:bg-white hover:text-accent-strong focus-visible:outline-accent",
     ghost:
-      "bg-transparent text-ink rounded-full ring-1 ring-transparent hover:bg-white/80 hover:text-accent-strong focus-visible:outline-accent",
+      "rounded-2xl bg-transparent text-muted ring-1 ring-transparent hover:bg-white/88 hover:text-ink focus-visible:outline-accent",
     danger:
-      "bg-danger text-white rounded-xl shadow-sm ring-1 ring-[rgba(170,67,43,0.1)] hover:brightness-[1.04] focus-visible:outline-danger",
+      "rounded-2xl bg-danger text-white shadow-[0_22px_38px_-26px_rgba(126,55,39,0.7)] ring-1 ring-[rgba(126,55,39,0.14)] hover:-translate-y-[1px] hover:brightness-[1.04] active:translate-y-0 focus-visible:outline-danger",
   };
 
   const sizes: Record<ButtonSize, string> = {
-    sm: "min-h-10 px-4 text-sm",
-    md: "min-h-11 px-5 text-sm",
-    lg: "min-h-12 px-6 text-[0.95rem]",
+    sm: "min-h-11 px-4 text-sm",
+    md: "min-h-12 px-5 text-sm",
+    lg: "min-h-14 px-6 text-[0.95rem]",
   };
 
   return cn(
@@ -76,7 +76,7 @@ export function Panel({
   return (
     <section
       className={cn(
-        "surface-shadow rounded-2xl border border-border bg-surface p-5 md:p-6",
+        "surface-shadow rounded-[1.65rem] border border-border/90 bg-white/82 p-5 backdrop-blur md:p-6",
         className,
       )}
     >
@@ -136,6 +136,7 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
       {...props}
       className={cn(
         "min-h-11 w-full rounded-lg border border-border bg-white/70 px-4 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
+        "min-h-12 rounded-2xl bg-white/88",
         props.className,
       )}
     />
@@ -148,6 +149,7 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
       {...props}
       className={cn(
         "min-h-11 w-full rounded-lg border border-border bg-white/70 px-4 text-sm text-ink outline-none transition focus:border-accent focus:bg-white",
+        "min-h-12 rounded-2xl bg-white/88",
         props.className,
       )}
     />
@@ -160,6 +162,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
       {...props}
       className={cn(
         "min-h-28 w-full rounded-xl border border-border bg-white/70 px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:bg-white",
+        "rounded-[1.35rem] bg-white/88",
         props.className,
       )}
     />
@@ -178,18 +181,18 @@ export function StatCard({
   tone?: "accent" | "warning" | "danger" | "success";
 }) {
   const tones = {
-    accent: "from-accent-soft to-white",
-    warning: "from-warning-soft to-white",
-    danger: "from-danger-soft to-white",
-    success: "from-success-soft to-white",
+    accent: "from-accent-soft via-white to-white",
+    warning: "from-warning-soft via-white to-white",
+    danger: "from-danger-soft via-white to-white",
+    success: "from-success-soft via-white to-white",
   };
 
   return (
-    <Panel className={cn("bg-gradient-to-br", tones[tone])}>
+    <Panel className={cn("overflow-hidden bg-gradient-to-br", tones[tone])}>
       <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">
         {label}
       </p>
-      <p className="mt-4 text-4xl font-semibold text-ink">{value}</p>
+      <p className="mt-4 text-3xl font-semibold text-ink md:text-4xl">{value}</p>
       {detail ? <p className="mt-2 text-sm leading-6 text-muted">{detail}</p> : null}
     </Panel>
   );

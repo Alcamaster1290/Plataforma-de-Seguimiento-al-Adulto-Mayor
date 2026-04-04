@@ -53,15 +53,15 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
     clinicalDecision: "",
     nextReviewAt: "2026-03-31T09:00",
     taskTitle: "Confirmar tarea de seguimiento domiciliario",
-    taskDescription: "Registrar cumplimiento y cualquier cambio clinico relevante en domicilio.",
+    taskDescription: "Registrar cumplimiento y cualquier cambio clínico relevante en domicilio.",
     taskPriority: "attention" as const,
     taskDueDate: "2026-03-26T18:00",
     taskInstructions: "Dejar comentario breve al finalizar y elevar alerta si hay empeoramiento.",
     caregiverId: caregivers[0]?.id ?? "",
     alertSeverity: "high" as const,
     alertCategory: "clinical" as const,
-    alertTitle: "Cambio clinico que requiere seguimiento",
-    alertDescription: "Validar sintomas nuevos y definir si necesita contacto anticipado.",
+    alertTitle: "Cambio clínico que requiere seguimiento",
+    alertDescription: "Validar síntomas nuevos y definir si necesita contacto anticipado.",
   });
 
   async function suggestWithClaude() {
@@ -95,7 +95,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
     return (
       <EmptyState
         title="No fue posible abrir el seguimiento"
-        description="Revisa el paciente seleccionado o vuelve al dashboard medico."
+        description="Revisa el paciente seleccionado o vuelve al dashboard médico."
       />
     );
   }
@@ -103,9 +103,9 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[0.82fr_1.18fr]">
       <div className="space-y-6">
-        <Panel>
+        <Panel className="bg-white/84">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Nota de evolucion
+            Nota de evolución
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
           {profile.alerts.length > 0 ? (
@@ -121,7 +121,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Cabecera clinica
+            Cabecera clínica
           </p>
           <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 text-sm">
             <div>
@@ -134,18 +134,18 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Edad</dt>
-              <dd className="mt-1 font-semibold text-ink">{profile.age} anos</dd>
+              <dd className="mt-1 font-semibold text-ink">{profile.age} años</dd>
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nacimiento</dt>
               <dd className="mt-1 font-semibold text-ink">{formatDate(profile.birthDate)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Ultimo control</dt>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Último control</dt>
               <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.lastReviewAt)}</dd>
             </div>
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Proxima revision</dt>
+              <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Próxima revisión</dt>
               <dd className="mt-1 font-semibold text-ink">{formatDateTime(profile.nextReviewAt)}</dd>
             </div>
           </dl>
@@ -172,18 +172,18 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
           <Panel className="bg-success-soft">
             <p className="text-sm font-semibold text-success">Nota guardada.</p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              La ficha HCE ya refleja la evolucion, las tareas y las alertas.
+              La ficha HCE ya refleja la evolución, las tareas y las alertas.
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               <Link
                 href={`/doctor/patients/${patientId}`}
-                className={buttonStyles({ tone: "primary" })}
+                className={`w-full sm:w-auto ${buttonStyles({ tone: "primary" })}`}
               >
                 Volver a ficha
               </Link>
               <Link
                 href="/caregiver/dashboard"
-                className={buttonStyles({ tone: "secondary" })}
+                className={`w-full sm:w-auto ${buttonStyles({ tone: "secondary" })}`}
               >
                 Probar rol cuidador
               </Link>
@@ -231,8 +231,8 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
         }}
       >
         <FormSection
-          title="Motivo y evolucion"
-          description="Contacto, sintomas, hallazgos y conducta."
+          title="Motivo y evolución"
+          description="Contacto, síntomas, hallazgos y conducta."
         >
           <div>
             <FieldLabel>Tipo de contacto</FieldLabel>
@@ -255,7 +255,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
             </Select>
           </div>
           <div>
-            <FieldLabel>Cambios desde el ultimo control</FieldLabel>
+            <FieldLabel>Cambios desde el último control</FieldLabel>
             <Textarea
               value={form.changesSinceLast}
               onChange={(event) =>
@@ -264,17 +264,17 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                   changesSinceLast: event.target.value,
                 }))
               }
-              placeholder="Evolucion clinica, cambios en el estado general"
+              placeholder="Evolución clínica, cambios en el estado general"
             />
           </div>
           <div>
-            <FieldLabel>Sintomas nuevos</FieldLabel>
+            <FieldLabel>Síntomas nuevos</FieldLabel>
             <Textarea
               value={form.newSymptoms}
               onChange={(event) =>
                 setForm((current) => ({ ...current, newSymptoms: event.target.value }))
               }
-              placeholder="Sintomas reportados por el paciente o el cuidador"
+              placeholder="Síntomas reportados por el paciente o el cuidador"
             />
           </div>
           <div>
@@ -284,7 +284,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
               onChange={(event) =>
                 setForm((current) => ({ ...current, adherence: event.target.value }))
               }
-              placeholder="Cumplimiento de medicacion y recomendaciones"
+              placeholder="Cumplimiento de medicación y recomendaciones"
             />
           </div>
           <div>
@@ -294,11 +294,11 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
               onChange={(event) =>
                 setForm((current) => ({ ...current, observations: event.target.value }))
               }
-              placeholder="Notas clinicas del medico durante el contacto"
+              placeholder="Notas clínicas del médico durante el contacto"
             />
           </div>
           <div>
-            <FieldLabel>Conducta clinica</FieldLabel>
+            <FieldLabel>Conducta clínica</FieldLabel>
             <Textarea
               value={form.clinicalDecision}
               onChange={(event) =>
@@ -307,11 +307,11 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                   clinicalDecision: event.target.value,
                 }))
               }
-              placeholder="Decision medica, ajustes de tratamiento, derivaciones"
+              placeholder="Decisión médica, ajustes de tratamiento, derivaciones"
             />
           </div>
           <div>
-            <FieldLabel>Proxima revision</FieldLabel>
+            <FieldLabel>Próxima revisión</FieldLabel>
             <Input
               type="datetime-local"
               value={form.nextReviewAt}
@@ -324,7 +324,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
 
         <FormSection
           title="Conducta para cuidador"
-          description="Indica tarea solo si requiere una accion operativa."
+          description="Indica tarea solo si requiere una acción operativa."
         >
           <label className="flex items-center gap-3 text-sm font-semibold text-ink">
             <input
@@ -355,13 +355,13 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                 </Select>
               </div>
               <div>
-                <FieldLabel>Titulo de la tarea</FieldLabel>
+                <FieldLabel>Título de la tarea</FieldLabel>
                 <Input
                   value={form.taskTitle}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, taskTitle: event.target.value }))
                   }
-                  placeholder="Descripcion breve de la tarea"
+                  placeholder="Descripción breve de la tarea"
                 />
               </div>
               <div>
@@ -374,7 +374,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                       taskDescription: event.target.value,
                     }))
                   }
-                  placeholder="Que debe hacer el cuidador"
+                  placeholder="Qué debe hacer el cuidador"
                 />
               </div>
               <div className="grid gap-4 md:grid-cols-2">
@@ -390,12 +390,12 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                     }
                   >
                     <option value="routine">Rutina</option>
-                    <option value="attention">Atencion</option>
+                    <option value="attention">Atención</option>
                     <option value="urgent">Urgente</option>
                   </Select>
                 </div>
                 <div>
-                  <FieldLabel>Fecha limite</FieldLabel>
+                  <FieldLabel>Fecha límite</FieldLabel>
                   <Input
                     type="datetime-local"
                     value={form.taskDueDate}
@@ -418,7 +418,7 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                       taskInstructions: event.target.value,
                     }))
                   }
-                  placeholder="Instrucciones especificas o condiciones de escalada"
+                  placeholder="Instrucciones específicas o condiciones de escalada"
                 />
               </div>
             </div>
@@ -453,11 +453,11 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                   >
                     <option value="medium">Moderada</option>
                     <option value="high">Alta</option>
-                    <option value="critical">Critica</option>
+                    <option value="critical">Crítica</option>
                   </Select>
                 </div>
                 <div>
-                  <FieldLabel>Categoria</FieldLabel>
+                  <FieldLabel>Categoría</FieldLabel>
                   <Select
                     value={form.alertCategory}
                     onChange={(event) =>
@@ -467,26 +467,26 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                       }))
                     }
                   >
-                    <option value="clinical">Clinica</option>
+                    <option value="clinical">Clínica</option>
                     <option value="adherence">Adherencia</option>
                     <option value="social">Social</option>
-                    <option value="fall_risk">Caidas</option>
-                    <option value="medication">Medicacion</option>
+                    <option value="fall_risk">Caídas</option>
+                    <option value="medication">Medicación</option>
                   </Select>
                 </div>
               </div>
               <div>
-                <FieldLabel>Titulo de la alerta</FieldLabel>
+                <FieldLabel>Título de la alerta</FieldLabel>
                 <Input
                   value={form.alertTitle}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, alertTitle: event.target.value }))
                   }
-                  placeholder="Descripcion breve del motivo"
+                  placeholder="Descripción breve del motivo"
                 />
               </div>
               <div>
-                <FieldLabel>Justificacion y accion esperada</FieldLabel>
+                <FieldLabel>Justificación y acción esperada</FieldLabel>
                 <Textarea
                   value={form.alertDescription}
                   onChange={(event) =>
@@ -495,27 +495,28 @@ export function DoctorFollowUpView({ patientId }: { patientId: string }) {
                       alertDescription: event.target.value,
                     }))
                   }
-                  placeholder="Contexto clinico y que se espera resolver"
+                  placeholder="Contexto clínico y qué se espera resolver"
                 />
               </div>
             </div>
           ) : null}
         </FormSection>
 
-        <div className="sticky bottom-4 z-10 rounded-xl border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
-          <div className="flex flex-wrap justify-end gap-3">
+        <div className="sticky bottom-20 z-10 rounded-[1.5rem] border border-border bg-white/92 p-4 shadow-lg backdrop-blur lg:bottom-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
+            <Button type="submit" className="w-full sm:w-auto">Guardar seguimiento</Button>
             <Button
               type="button"
-              tone="secondary"
+              tone="ghost"
               onClick={suggestWithClaude}
               disabled={suggesting}
+              className="w-full sm:w-auto"
             >
               {suggesting ? "Redactando..." : "Redactar con Claude"}
             </Button>
-            <Button type="submit">Guardar seguimiento</Button>
             <Link
               href={`/doctor/patients/${patientId}`}
-              className={buttonStyles({ tone: "secondary" })}
+              className={`w-full sm:w-auto ${buttonStyles({ tone: "secondary" })}`}
             >
               Cancelar
             </Link>

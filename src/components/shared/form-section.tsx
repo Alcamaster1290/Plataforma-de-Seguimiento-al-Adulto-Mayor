@@ -15,7 +15,7 @@ export function FormSection({
   return (
     <details
       open={defaultOpen}
-      className="group rounded-[1.5rem] border border-border bg-white/75 px-5 py-4"
+      className="group rounded-[1.45rem] border border-border bg-white/82 px-4 py-4 md:px-5"
     >
       <summary className="cursor-pointer">
         <div className="flex items-start justify-between gap-4">
@@ -27,7 +27,7 @@ export function FormSection({
           </div>
           <span
             className={cn(
-              "mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-surface-strong text-lg font-semibold text-muted transition-transform",
+              "mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-strong text-lg font-semibold text-muted transition-transform",
               "group-open:rotate-45",
             )}
           >

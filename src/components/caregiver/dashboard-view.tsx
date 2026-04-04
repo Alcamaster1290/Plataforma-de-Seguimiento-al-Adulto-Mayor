@@ -22,24 +22,43 @@ export function CaregiverDashboardView() {
   if (!dashboard) {
     return (
       <EmptyState
-        title="No se encontro el panel del cuidador"
-        description="Selecciona un perfil demo valido o reinicia el estado local."
+        title="No se encontró el panel del cuidador"
+        description="Selecciona un perfil demo válido o reinicia el estado local."
       />
     );
   }
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-4xl text-ink">{dashboard.caregiverName}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {dashboard.patientCount} {dashboard.patientCount === 1 ? "paciente a cargo" : "pacientes a cargo"}
+      <section className="grid gap-4 rounded-[1.8rem] border border-border bg-white/84 p-5 surface-shadow lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="space-y-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-success">
+            Rutina diaria
           </p>
+          <div>
+            <h2 className="font-display text-4xl text-ink">{dashboard.caregiverName}</h2>
+            <p className="mt-2 text-sm leading-6 text-muted">
+              {dashboard.patientCount} {dashboard.patientCount === 1 ? "paciente a cargo" : "pacientes a cargo"} con tareas, medicación y señales de escalamiento.
+            </p>
+          </div>
         </div>
-        {dashboard.alerts.length > 0 ? (
-          <Badge tone="danger">{dashboard.alerts.length} alertas nuevas</Badge>
-        ) : null}
+        <div className="flex flex-col justify-between gap-3 rounded-[1.35rem] border border-border bg-surface px-4 py-4">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              Estado de hoy
+            </p>
+            <p className="text-3xl font-semibold text-ink">{dashboard.todayTasks.length}</p>
+            <p className="text-sm text-muted">tareas pendientes para registrar.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/caregiver/tasks" className="text-sm font-semibold text-accent-strong">
+              Ver tareas
+            </Link>
+            {dashboard.alerts.length > 0 ? (
+              <Badge tone="danger">{dashboard.alerts.length} alertas nuevas</Badge>
+            ) : null}
+          </div>
+        </div>
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.08fr_0.92fr]">
@@ -66,14 +85,14 @@ export function CaregiverDashboardView() {
         <div className="space-y-6">
           <Panel>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Proximas acciones
+              Próximas acciones
             </p>
             <div className="mt-4 space-y-3">
               {dashboard.patients.map((patient) => (
                 <Link
                   key={patient.patientId}
                   href={`/caregiver/patients/${patient.patientId}`}
-                  className="block rounded-xl border border-border bg-white/70 px-4 py-4 transition hover:border-accent hover:bg-accent-soft"
+                  className="block rounded-[1.2rem] border border-border bg-white/70 px-4 py-4 transition hover:border-accent hover:bg-accent-soft"
                 >
                   <p className="font-semibold text-ink">{patient.patientName}</p>
                   <p className="mt-1 text-sm text-muted">
@@ -87,7 +106,7 @@ export function CaregiverDashboardView() {
 
           <Panel>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Medicacion y recordatorios
+              Medicación y recordatorios
             </p>
             {dashboard.reminders.length === 0 ? (
               <p className="mt-4 text-sm text-muted">Sin recordatorios activos.</p>
@@ -96,7 +115,7 @@ export function CaregiverDashboardView() {
                 {dashboard.reminders.map((item) => (
                   <div
                     key={`${item.patientId}-${item.medication}`}
-                    className="rounded-xl border border-border bg-white/70 px-4 py-3"
+                    className="rounded-[1.15rem] border border-border bg-white/70 px-4 py-3"
                   >
                     <p className="font-semibold text-ink">{item.patientName}</p>
                     <p className="mt-1 text-sm text-muted">

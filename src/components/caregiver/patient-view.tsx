@@ -33,12 +33,15 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="font-display text-4xl text-ink">{profile.patientName}</h2>
           <p className="mt-2 text-sm leading-6 text-muted">{profile.carePlanSummary}</p>
         </div>
-        <Link href={`/caregiver/report/${patientId}`} className={buttonStyles({ tone: "primary" })}>
+        <Link
+          href={`/caregiver/report/${patientId}`}
+          className={`w-full sm:w-auto ${buttonStyles({ tone: "primary" })}`}
+        >
           Registrar
         </Link>
       </div>
@@ -77,7 +80,7 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
 
           <Panel>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Medico responsable
+              Médico responsable
             </p>
             <div className="mt-3 text-sm leading-6 text-muted">
               <p className="font-semibold text-ink">{profile.doctorName}</p>
@@ -88,7 +91,7 @@ export function CaregiverPatientView({ patientId }: { patientId: string }) {
         <div className="space-y-6">
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Medicacion
+              Medicación
             </p>
             <MedicationList items={profile.medications} compact />
           </div>

@@ -238,7 +238,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         assessment.id,
         "created",
         nextState.doctors[0]?.userId ?? "user-doctor-mariana",
-        "Se registra una nueva valoracion clinica.",
+        "Se registra una nueva valoración clínica.",
       );
 
       return nextState;
@@ -313,7 +313,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         event.id,
         "created",
         input.createdByUserId,
-        "Se registra un seguimiento y se actualiza la proxima revision.",
+        "Se registra un seguimiento y se actualiza la próxima revisión.",
       );
 
       return nextState;
@@ -353,7 +353,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
       if (task && input.markTaskCompleted) {
         task.status = "completed";
         task.completedAt = timestamp;
-        task.completionNote = input.comment || "Registro completado desde reporte rapido.";
+        task.completionNote = input.comment || "Registro completado desde reporte rápido.";
         task.updatedAt = timestamp;
       }
 
@@ -368,7 +368,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         adherence: input.markTaskCompleted ? "Tarea completada" : "Reporte de incidencia",
         observations: input.comment,
         clinicalDecision: input.escalate
-          ? "Elevar a revision medica prioritaria."
+          ? "Elevar a revisión médica prioritaria."
           : "Mantener vigilancia y seguimiento operativo.",
         nextReviewAt: undefined,
         linkedTaskId: task?.id,
@@ -384,7 +384,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
           severity: input.alertSeverity ?? "high",
           status: "open",
           category: "clinical",
-          title: `Incidencia reportada: ${input.symptom || "requiere revision"}`,
+          title: `Incidencia reportada: ${input.symptom || "requiere revisión"}`,
           description: input.incidentDescription || input.comment,
           linkedEventId: event.id,
           createdAt: timestamp,
@@ -442,7 +442,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         observations: input.comment,
         clinicalDecision:
           input.wellbeing === "mal"
-            ? "Priorizar llamada de revision."
+            ? "Priorizar llamada de revisión."
             : "Mantener monitoreo habitual.",
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -472,7 +472,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         event.id,
         "created",
         input.patientUserId,
-        "Paciente envia autorreporte rapido.",
+        "Paciente envía autorreporte rápido.",
       );
 
       return nextState;

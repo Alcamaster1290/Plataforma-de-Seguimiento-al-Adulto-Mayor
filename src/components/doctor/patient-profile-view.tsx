@@ -89,7 +89,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <Panel className="bg-gradient-to-br from-white to-accent-soft">
+      <Panel className="bg-white/84">
         <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center gap-2">
@@ -108,7 +108,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
                 <Badge tone="danger">{profile.alerts.length} alertas activas</Badge>
               ) : null}
             </div>
-            <h2 className="font-display text-5xl leading-tight text-ink">
+            <h2 className="font-display text-4xl leading-tight text-ink md:text-5xl">
               {profile.patientName}
             </h2>
             <p className="text-sm leading-6 text-muted">{profile.baselineStatus}</p>
@@ -142,23 +142,23 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               </div>
             </dl>
 
-            <div className="rounded-xl border border-border bg-white/78 p-4">
+            <div className="rounded-[1.35rem] border border-border bg-white/80 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
                 Próxima acción
               </p>
               <p className="mt-2 text-sm font-semibold leading-6 text-ink">
                 {profile.nextAction}
               </p>
-              <div className="mt-4 flex flex-wrap gap-3">
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href={`/doctor/assessments/${profile.patientId}`}
-                  className={buttonStyles({ tone: "primary" })}
+                  className={`w-full sm:w-auto ${buttonStyles({ tone: "primary" })}`}
                 >
                   Nueva valoración
                 </Link>
                 <Link
                   href={`/doctor/follow-up/${profile.patientId}`}
-                  className={buttonStyles({ tone: "secondary" })}
+                  className={`w-full sm:w-auto ${buttonStyles({ tone: "secondary" })}`}
                 >
                   Nota de evolución
                 </Link>
@@ -177,13 +177,13 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
       </Panel>
 
       {/* Tab navigation */}
-      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1">
+      <nav className="flex gap-1 overflow-x-auto rounded-[1.15rem] border border-border bg-surface p-1 thin-scrollbar">
         {tabs.map((tab) => (
           <button
             key={tab.id}
             type="button"
             onClick={() => setActiveTab(tab.id)}
-            className={`min-h-10 rounded-lg px-4 text-sm font-semibold transition whitespace-nowrap ${
+            className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition whitespace-nowrap ${
               activeTab === tab.id
                 ? "bg-ink text-white"
                 : "text-muted hover:bg-white/80 hover:text-ink"

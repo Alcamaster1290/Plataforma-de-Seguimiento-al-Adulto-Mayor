@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertList, TimelineList } from "@/components/shared/patient-widgets";
+import { AlertList } from "@/components/shared/patient-widgets";
 import {
   Badge,
   EmptyState,
@@ -10,7 +10,7 @@ import {
   StatCard,
   buttonStyles,
 } from "@/components/ui/primitives";
-import { dependencyLabels, riskLabels } from "@/lib/domain/labels";
+import { riskLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getDoctorDashboardData } from "@/lib/selectors/queries";
 import { formatDateTime, relativeLabel } from "@/lib/utils/format";
@@ -43,7 +43,7 @@ export function DoctorDashboardView() {
   if (!dashboard) {
     return (
       <EmptyState
-        title="No se encontro el panel medico"
+        title="No se encontró el panel médico"
         description="Selecciona otro perfil demo o reinicia el estado local."
       />
     );
@@ -51,24 +51,41 @@ export function DoctorDashboardView() {
 
   return (
     <div className="space-y-6">
-      <section className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-display text-4xl text-ink">{dashboard.doctorName}</h2>
-          <p className="mt-1 text-sm text-muted">
-            {dashboard.activePatients} pacientes activos
+      <section className="grid gap-4 rounded-[1.9rem] border border-border bg-white/84 p-5 surface-shadow lg:grid-cols-[1.25fr_0.75fr] lg:p-6">
+        <div className="space-y-3">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
+            Dashboard médico
           </p>
+          <div>
+            <h2 className="font-display text-4xl text-ink md:text-5xl">{dashboard.doctorName}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-muted">
+              Prioriza pacientes que requieren atención hoy, alertas abiertas y seguimientos vencidos desde una sola vista operativa.
+            </p>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-3">
-          {dashboard.openAlerts > 0 ? (
-            <Badge tone="danger">{dashboard.openAlerts} alertas abiertas</Badge>
-          ) : null}
-          {dashboard.overdueFollowUps > 0 ? (
-            <Badge tone="warning">{dashboard.overdueFollowUps} seguimientos vencidos</Badge>
-          ) : null}
+        <div className="flex flex-col justify-between gap-3 rounded-[1.45rem] border border-border bg-surface px-4 py-4">
+          <div className="space-y-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+              Capacidad comercial inicial
+            </p>
+            <p className="text-3xl font-semibold text-ink">{dashboard.activePatients}</p>
+            <p className="text-sm text-muted">
+              pacientes activos sobre un plan base de {dashboard.panelLimit}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {dashboard.openAlerts > 0 ? (
+              <Badge tone="danger">{dashboard.openAlerts} alertas abiertas</Badge>
+            ) : null}
+            {dashboard.overdueFollowUps > 0 ? (
+              <Badge tone="warning">{dashboard.overdueFollowUps} seguimientos vencidos</Badge>
+            ) : null}
+          </div>
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard label="Pacientes activos" value={dashboard.activePatients} />
         <StatCard
           label="Alertas abiertas"
           value={dashboard.openAlerts}
@@ -79,16 +96,24 @@ export function DoctorDashboardView() {
           value={dashboard.overdueFollowUps}
           tone="warning"
         />
+        <StatCard
+          label="Tareas pendientes"
+          value={dashboard.pendingTasks}
+          tone="accent"
+        />
       </section>
 
       <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel>
-          <div className="mb-5 flex items-center justify-between gap-4">
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Prioridad de hoy
-            </p>
+          <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                Prioridad de hoy
+              </p>
+              <h3 className="mt-2 font-display text-3xl text-ink">Pacientes priorizados</h3>
+            </div>
             <Link href="/doctor/patients" className={buttonStyles({ tone: "secondary" })}>
-              Ver cartera
+              Ver cartera completa
             </Link>
           </div>
 
@@ -109,25 +134,25 @@ export function DoctorDashboardView() {
                   <div>
                     <h4 className="text-base font-semibold text-ink">{patient.fullName}</h4>
                     <p className="text-sm text-muted">
-                      {patient.age} anos · {patient.district} · {patient.statusLabel}
+                      {patient.age} años · {patient.district} · {patient.statusLabel}
                     </p>
                   </div>
 
                   <p className="text-sm text-muted">
-                    Proxima revision: {relativeLabel(patient.nextReviewAt)}
+                    Próxima revisión: {relativeLabel(patient.nextReviewAt)}
                   </p>
                 </div>
 
-                <div className="flex flex-col justify-between gap-3 md:items-end">
+                <div className="flex flex-col gap-3 md:items-end">
                   <Link
                     href={`/doctor/patients/${patient.id}`}
-                    className={buttonStyles({ tone: "primary" })}
+                    className={`w-full md:w-auto ${buttonStyles({ tone: "primary" })}`}
                   >
                     Abrir ficha
                   </Link>
                   <Link
                     href={`/doctor/follow-up/${patient.id}`}
-                    className={buttonStyles({ tone: "secondary" })}
+                    className={`w-full md:w-auto ${buttonStyles({ tone: "secondary" })}`}
                   >
                     Seguimiento
                   </Link>
@@ -146,9 +171,12 @@ export function DoctorDashboardView() {
           </div>
 
           <Panel>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Proximos seguimientos
-            </p>
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+                Próximos seguimientos
+              </p>
+              <Badge tone="neutral">{dashboard.upcomingReviews.length} próximos</Badge>
+            </div>
             <div className="mt-4 space-y-3">
               {dashboard.upcomingReviews.map((review) => (
                 <Link
@@ -164,6 +192,26 @@ export function DoctorDashboardView() {
                     {formatDateTime(review.nextReviewAt)}
                   </p>
                 </Link>
+              ))}
+            </div>
+          </Panel>
+
+          <Panel>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
+              Cambios recientes
+            </p>
+            <div className="mt-4 space-y-3">
+              {dashboard.recentChanges.map((change) => (
+                <div
+                  key={change.id}
+                  className="rounded-[1.15rem] border border-border bg-white/78 px-4 py-3"
+                >
+                  <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                    {change.label}
+                  </p>
+                  <p className="mt-2 font-semibold text-ink">{change.title}</p>
+                  <p className="mt-1 text-sm leading-6 text-muted">{change.description}</p>
+                </div>
               ))}
             </div>
           </Panel>

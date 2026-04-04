@@ -68,7 +68,7 @@ export function PatientChatPanel({ profile }: { profile: PatientProfileView }) {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-24 right-4 z-50 flex flex-col items-end gap-3 lg:bottom-6 lg:right-6">
       {open ? (
         <div className="flex w-[min(420px,calc(100vw-3rem))] flex-col gap-3 rounded-2xl border border-border bg-surface p-4 shadow-xl">
           <div className="flex items-center justify-between">

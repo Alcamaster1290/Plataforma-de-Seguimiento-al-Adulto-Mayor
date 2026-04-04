@@ -376,7 +376,7 @@ export function getTimelineForPatient(
     .map((item) => ({
       id: item.id,
       timestamp: item.assessmentDate,
-      label: item.type === "initial" ? "Valoracion inicial" : "Revaloracion",
+      label: item.type === "initial" ? "Valoración inicial" : "Revaloración",
       title: item.summary,
       description: item.followUpPlan,
       tone: "neutral" as const,
@@ -594,7 +594,7 @@ export function getPatientProfileView(
     nextAction:
       new Date(assignment.nextReviewAt).getTime() < demoNowMs
         ? `Seguimiento vencido: ${formatDateTime(assignment.nextReviewAt)}`
-        : `Proxima revision ${relativeLabel(assignment.nextReviewAt).toLowerCase()}: ${formatDateTime(assignment.nextReviewAt)}`,
+        : `Próxima revisión ${relativeLabel(assignment.nextReviewAt).toLowerCase()}: ${formatDateTime(assignment.nextReviewAt)}`,
     lastAssessmentSummary: lastAssessment?.summary,
   };
 }

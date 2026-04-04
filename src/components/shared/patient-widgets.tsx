@@ -11,8 +11,8 @@ import { Badge, EmptyState, Panel } from "@/components/ui/primitives";
 
 export function TimelineList({
   items,
-  emptyTitle = "Aun no hay eventos",
-  emptyDescription = "Ultimos registros aqui.",
+  emptyTitle = "Aún no hay eventos",
+  emptyDescription = "Últimos registros aquí.",
 }: {
   items: TimelineEntry[];
   emptyTitle?: string;
@@ -63,8 +63,8 @@ export function MedicationList({
   if (items.length === 0) {
     return (
       <EmptyState
-        title="Sin medicacion activa"
-        description="Todavia no hay medicamentos activos."
+        title="Sin medicación activa"
+        description="Todavía no hay medicamentos activos."
       />
     );
   }
@@ -106,7 +106,7 @@ export function MeasurementGrid({
     return (
       <EmptyState
         title="Sin mediciones recientes"
-        description="Nuevos valores aqui."
+        description="Nuevos valores aquí."
       />
     );
   }
@@ -190,7 +190,7 @@ export function TaskList({
     return (
       <EmptyState
         title="No hay tareas pendientes"
-        description="Las nuevas tareas iran aqui."
+        description="Las nuevas tareas aparecerán aquí."
       />
     );
   }
@@ -201,7 +201,7 @@ export function TaskList({
         {items.map((item) => (
           <article
             key={item.id}
-            className="rounded-xl border border-border bg-white/75 p-4"
+            className="rounded-[1.35rem] border border-border bg-white/82 p-4"
           >
             <div className="flex flex-wrap items-center gap-2">
               <Badge tone={item.priority === "urgent" ? "danger" : item.priority === "attention" ? "warning" : "neutral"}>
@@ -217,7 +217,7 @@ export function TaskList({
             {actionLabel && actionHref ? (
               <Link
                 href={actionHref(item)}
-                className={`mt-4 ${buttonStyles({ tone: "primary" })}`}
+                className={`mt-4 w-full sm:w-auto ${buttonStyles({ tone: "primary" })}`}
               >
                 {actionLabel}
               </Link>

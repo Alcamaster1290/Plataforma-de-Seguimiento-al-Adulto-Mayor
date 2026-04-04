@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button, EmptyState, LoadingPanel, Panel, Textarea, buttonStyles } from "@/components/ui/primitives";
+import { Button, EmptyState, Input, LoadingPanel, Panel, Textarea, buttonStyles } from "@/components/ui/primitives";
 import { wellbeingLabels } from "@/lib/domain/labels";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getPatientHomeData } from "@/lib/selectors/queries";
@@ -32,11 +32,11 @@ export function PatientReportView() {
 
   return (
     <div className="space-y-6">
-      <Panel className="bg-gradient-to-br from-white to-danger-soft">
+      <Panel className="bg-white/84">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-danger">
-          Reporte rapido
+          Reporte rápido
         </p>
-        <h2 className="mt-3 font-display text-4xl text-ink">Como me siento hoy</h2>
+        <h2 className="mt-3 font-display text-4xl text-ink">Cómo me siento hoy</h2>
         <p className="mt-3 text-sm leading-6 text-muted">
           Responde en menos de un minuto.
         </p>
@@ -85,13 +85,13 @@ export function PatientReportView() {
 
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Sintoma principal
+            Síntoma principal
           </p>
-          <input
+          <Input
             value={symptom}
             onChange={(event) => setSymptom(event.target.value)}
             placeholder="Por ejemplo: dolor, mareo, falta de aire"
-            className="mt-4 min-h-11 w-full rounded-2xl border border-border bg-white/70 px-4 text-sm text-ink outline-none focus:border-danger"
+            className="mt-4"
           />
           <Textarea
             value={comment}
@@ -107,11 +107,11 @@ export function PatientReportView() {
               Reporte enviado correctamente.
             </p>
             <p className="mt-2 text-sm leading-6 text-muted">
-              Si marcaste malestar, el medico lo vera como alerta.
+              Si marcaste malestar, el médico lo verá como alerta.
             </p>
             <Link
               href="/patient/home"
-              className={`mt-4 ${buttonStyles({ tone: "primary" })}`}
+              className={`mt-4 w-full sm:w-auto ${buttonStyles({ tone: "primary" })}`}
             >
               Volver al inicio
             </Link>

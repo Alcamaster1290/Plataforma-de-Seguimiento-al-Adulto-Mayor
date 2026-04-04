@@ -43,8 +43,8 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
   if (!profile || !caregiverId || !caregiverUserId) {
     return (
       <EmptyState
-        title="No fue posible abrir el registro rapido"
-        description="Selecciona un paciente valido desde el dashboard del cuidador."
+        title="No fue posible abrir el registro rápido"
+        description="Selecciona un paciente válido desde el dashboard del cuidador."
       />
     );
   }
@@ -52,9 +52,9 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
   return (
     <div className="grid gap-6 xl:grid-cols-[0.78fr_1.22fr]">
       <div className="space-y-6">
-        <Panel className="bg-gradient-to-br from-white to-warning-soft">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-warning">
-            Registro rapido
+        <Panel className="bg-white/84">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-accent-strong">
+            Registro rápido
           </p>
           <h2 className="mt-3 font-display text-4xl text-ink">{profile.patientName}</h2>
           <p className="mt-3 text-sm leading-6 text-muted">
@@ -174,7 +174,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
         </FormSection>
 
         <FormSection
-          title="Medicion basica"
+          title="Medición básica"
           description="Opcional."
         >
           <div className="grid gap-4 md:grid-cols-3">
@@ -187,10 +187,10 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
                 }))
               }
             >
-              <option value="blood_pressure">Presion arterial</option>
+              <option value="blood_pressure">Presión arterial</option>
               <option value="glucose">Glucosa</option>
               <option value="weight">Peso</option>
-              <option value="oxygen">Saturacion O2</option>
+              <option value="oxygen">Saturación O2</option>
               <option value="temperature">Temperatura</option>
             </Select>
             <Input
@@ -228,7 +228,7 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
                 setForm((current) => ({ ...current, escalate: event.target.checked }))
               }
             />
-            Elevar como alerta al medico
+            Elevar como alerta al médico
           </label>
           {form.escalate ? (
             <Select
@@ -242,19 +242,19 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
             >
               <option value="medium">Moderada</option>
               <option value="high">Alta</option>
-              <option value="critical">Critica</option>
+              <option value="critical">Crítica</option>
             </Select>
           ) : null}
         </FormSection>
 
-        <div className="sticky bottom-4 z-10 rounded-[1.5rem] border border-border bg-white/90 p-4 shadow-lg backdrop-blur">
+        <div className="sticky bottom-20 z-10 rounded-[1.5rem] border border-border bg-white/92 p-4 shadow-lg backdrop-blur lg:bottom-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
             <p className="text-sm text-muted">Guarda y actualiza la ficha.</p>
-            <div className="flex flex-wrap gap-3">
-              <Button type="submit">Guardar registro</Button>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Button type="submit" className="w-full sm:w-auto">Guardar registro</Button>
               <Link
                 href={`/caregiver/patients/${patientId}`}
-                className={buttonStyles({ tone: "secondary" })}
+                className={`w-full sm:w-auto ${buttonStyles({ tone: "secondary" })}`}
               >
                 Cancelar
               </Link>

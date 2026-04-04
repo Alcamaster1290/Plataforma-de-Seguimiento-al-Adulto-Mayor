@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { buttonStyles } from "@/components/ui/primitives";
+import { buttonStyles, Select } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getRoleActorOptions } from "@/lib/selectors/queries";
 import { cn } from "@/lib/utils/cn";
@@ -22,7 +22,7 @@ const navigation: Record<ShellRole, Array<{ href: string; label: string }>> = {
   patient: [
     { href: "/patient/home", label: "Inicio" },
     { href: "/patient/instructions", label: "Indicaciones" },
-    { href: "/patient/report", label: "Reporte rapido" },
+    { href: "/patient/report", label: "Reporte rápido" },
   ],
 };
 
@@ -31,7 +31,7 @@ const roleMeta: Record<
   { title: string; heading: string; caption: string; tint: string; surface: string }
 > = {
   doctor: {
-    title: "Medico",
+    title: "Médico",
     heading: "Panel",
     caption: "Pacientes y alertas.",
     tint: "text-accent-strong",
@@ -41,15 +41,15 @@ const roleMeta: Record<
     title: "Cuidador",
     heading: "Rutina diaria",
     caption: "Tareas e incidencias.",
-    tint: "text-success",
-    surface: "bg-success-soft",
+    tint: "text-accent-strong",
+    surface: "bg-sage-soft",
   },
   patient: {
     title: "Paciente",
     heading: "Mi cuidado",
     caption: "Indicaciones y reporte.",
-    tint: "text-warning",
-    surface: "bg-warning-soft",
+    tint: "text-accent-strong",
+    surface: "bg-white/80",
   },
 };
 
@@ -60,6 +60,24 @@ function currentActorId(
   if (role === "doctor") return session.doctorId;
   if (role === "caregiver") return session.caregiverId;
   return session.patientId;
+}
+
+function navLinkClass(active: boolean, mobileBottom = false) {
+  if (mobileBottom) {
+    return cn(
+      "inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl px-3 py-3 text-center text-sm font-semibold transition",
+      active
+        ? "bg-ink text-white shadow-[0_18px_30px_-24px_rgba(20,34,62,0.9)]"
+        : "text-muted hover:bg-white/90 hover:text-ink",
+    );
+  }
+
+  return cn(
+    "inline-flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-sm font-semibold transition",
+    active
+      ? "bg-ink text-white shadow-[0_18px_30px_-24px_rgba(20,34,62,0.9)]"
+      : "bg-white/74 text-ink ring-1 ring-border hover:bg-white hover:ring-border-strong",
+  );
 }
 
 export function RoleShell({
@@ -74,30 +92,32 @@ export function RoleShell({
   const actorOptions = getRoleActorOptions(state, role);
   const meta = roleMeta[role];
   const selectedActor = currentActorId(role, session) ?? actorOptions[0]?.id ?? "";
+  const useBottomNav = role !== "doctor";
 
   return (
     <div className="app-shell">
       <div className="mx-auto flex min-h-screen w-full max-w-[1600px] flex-col lg:flex-row">
-        <aside className="border-b border-border bg-white/60 px-4 py-4 backdrop-blur lg:min-h-screen lg:w-[292px] lg:border-r lg:border-b-0 lg:px-6 lg:py-8">
+        <aside className="hidden border-r border-border bg-white/72 px-6 py-8 backdrop-blur lg:block lg:min-h-screen lg:w-[292px]">
           <div className="space-y-6">
             <div className="space-y-3">
               <Link
                 href="/"
                 className={cn(
                   buttonStyles({ tone: "secondary", size: "sm" }),
-                  "min-h-0 px-4 py-2 text-xs uppercase tracking-[0.14em]",
+                  "min-h-0 justify-start px-4 py-2 text-xs uppercase tracking-[0.14em]",
                 )}
               >
                 Demo roles
               </Link>
 
-              <div className={cn("rounded-xl p-4", meta.surface)}>
+              <div className={cn("rounded-[1.6rem] p-5", meta.surface)}>
                 <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                   {meta.title}
                 </p>
                 <h1 className="mt-3 font-display text-3xl leading-tight text-ink">
                   {meta.heading}
                 </h1>
+                <p className="mt-2 text-sm leading-6 text-muted">{meta.caption}</p>
               </div>
             </div>
 
@@ -110,12 +130,7 @@ export function RoleShell({
                     key={item.href}
                     href={item.href}
                     aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-12 w-full items-center rounded-xl px-4 py-3 text-sm font-semibold transition",
-                      active
-                        ? "bg-ink text-white"
-                        : "bg-white/72 text-ink ring-1 ring-border hover:bg-white hover:ring-border-strong",
-                    )}
+                    className={navLinkClass(active)}
                   >
                     {item.label}
                   </Link>
@@ -130,9 +145,8 @@ export function RoleShell({
               >
                 Perfil demo
               </label>
-              <select
+              <Select
                 id={`actor-${role}`}
-                className="min-h-11 w-full rounded-2xl border border-border bg-surface px-4 text-sm text-ink outline-none focus:border-accent"
                 value={selectedActor}
                 onChange={(event) => setActor(role, event.target.value)}
               >
@@ -141,13 +155,107 @@ export function RoleShell({
                     {option.label}
                   </option>
                 ))}
-              </select>
+              </Select>
             </div>
           </div>
         </aside>
 
-        <main className="flex-1 px-4 py-5 md:px-6 lg:px-10 lg:py-8">{children}</main>
+        <div className="flex min-h-screen flex-1 flex-col">
+          <header className="sticky top-0 z-40 border-b border-border bg-white/78 backdrop-blur lg:hidden">
+            <div className="space-y-4 px-4 py-4 md:px-6">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className={cn("text-xs font-semibold uppercase tracking-[0.16em]", meta.tint)}>
+                    {meta.title}
+                  </p>
+                  <h1 className="mt-1 font-display text-3xl leading-tight text-ink">
+                    {meta.heading}
+                  </h1>
+                  <p className="mt-1 text-sm text-muted">{meta.caption}</p>
+                </div>
+                <Link
+                  href="/"
+                  className={cn(
+                    buttonStyles({ tone: "secondary", size: "sm" }),
+                    "min-h-0 shrink-0 px-3 py-2 text-xs uppercase tracking-[0.14em]",
+                  )}
+                >
+                  Roles
+                </Link>
+              </div>
+
+              <div className={cn("rounded-[1.35rem] p-3", meta.surface)}>
+                <label
+                  htmlFor={`mobile-actor-${role}`}
+                  className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-muted"
+                >
+                  Perfil demo
+                </label>
+                <Select
+                  id={`mobile-actor-${role}`}
+                  value={selectedActor}
+                  onChange={(event) => setActor(role, event.target.value)}
+                >
+                  {actorOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+
+              {role === "doctor" ? (
+                <nav className="flex gap-2 overflow-x-auto pb-1">
+                  {navigation[role].map((item) => {
+                    const active = pathname.startsWith(item.href);
+
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-current={active ? "page" : undefined}
+                        className={cn(navLinkClass(active), "w-auto shrink-0 px-4")}
+                      >
+                        {item.label}
+                      </Link>
+                    );
+                  })}
+                </nav>
+              ) : null}
+            </div>
+          </header>
+
+          <main
+            className={cn(
+              "flex-1 px-4 py-5 md:px-6 lg:px-10 lg:py-8",
+              useBottomNav ? "pb-28 lg:pb-8" : "",
+            )}
+          >
+            {children}
+          </main>
+        </div>
       </div>
+
+      {useBottomNav ? (
+        <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-white/90 px-4 py-3 backdrop-blur lg:hidden">
+          <div className="mx-auto flex max-w-[520px] items-center gap-2">
+            {navigation[role].map((item) => {
+              const active = pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={navLinkClass(active, true)}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }
