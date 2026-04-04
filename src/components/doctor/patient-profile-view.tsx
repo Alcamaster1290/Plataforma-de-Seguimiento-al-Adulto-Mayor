@@ -26,9 +26,9 @@ type ProfileTab = "hce" | "valoracion" | "apoyo" | "medicacion" | "historial";
 
 const tabs: Array<{ id: ProfileTab; label: string }> = [
   { id: "hce", label: "HCE" },
-  { id: "valoracion", label: "Valoracion" },
+  { id: "valoracion", label: "Valoración" },
   { id: "apoyo", label: "Red de apoyo" },
-  { id: "medicacion", label: "Medicacion" },
+  { id: "medicacion", label: "Medicación" },
   { id: "historial", label: "Historial" },
 ];
 
@@ -53,6 +53,12 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ patientContext: profile }),
       });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        const msg = data?.error ?? `Error ${response.status}`;
+        setReportText(`No fue posible generar el informe: ${msg}`);
+        return;
+      }
       if (!response.body) return;
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
@@ -61,6 +67,9 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
         if (done) break;
         setReportText((prev) => prev + decoder.decode(value, { stream: true }));
       }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : "Error desconocido";
+      setReportText(`No fue posible generar el informe: ${msg}`);
     } finally {
       setGeneratingReport(false);
     }
@@ -117,7 +126,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               </div>
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Edad</dt>
-                <dd className="mt-1 font-semibold text-ink">{profile.age} anos</dd>
+                <dd className="mt-1 font-semibold text-ink">{profile.age} años</dd>
               </div>
               <div>
                 <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nacimiento</dt>
@@ -135,7 +144,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
 
             <div className="rounded-xl border border-border bg-white/78 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
-                Proxima accion
+                Próxima acción
               </p>
               <p className="mt-2 text-sm font-semibold leading-6 text-ink">
                 {profile.nextAction}
@@ -145,13 +154,13 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
                   href={`/doctor/assessments/${profile.patientId}`}
                   className={buttonStyles({ tone: "primary" })}
                 >
-                  Nueva valoracion
+                  Nueva valoración
                 </Link>
                 <Link
                   href={`/doctor/follow-up/${profile.patientId}`}
                   className={buttonStyles({ tone: "secondary" })}
                 >
-                  Nota de evolucion
+                  Nota de evolución
                 </Link>
                 <Button
                   tone="ghost"
@@ -194,7 +203,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
             </p>
             <dl className="mt-5 grid gap-4 md:grid-cols-2">
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Medico responsable</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Médico responsable</dt>
                 <dd className="mt-1 text-sm text-ink">{profile.doctorName}</dd>
               </div>
               <div>
@@ -202,11 +211,11 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
                 <dd className="mt-1 text-sm text-ink">{formatDate(profile.responsibleSince)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Direccion</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Dirección</dt>
                 <dd className="mt-1 text-sm text-ink">{profile.address}</dd>
               </div>
               <div>
-                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Ultimo control</dt>
+                <dt className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Último control</dt>
                 <dd className="mt-1 text-sm text-ink">{formatDateTime(profile.lastReviewAt)}</dd>
               </div>
             </dl>
@@ -231,7 +240,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
             {profile.lastAssessmentSummary ? (
               <div className="mt-5 rounded-xl bg-accent-soft p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.12em] text-accent-strong">
-                  Ultima valoracion
+                  Última valoración
                 </p>
                 <p className="mt-2 text-sm leading-6 text-ink">
                   {profile.lastAssessmentSummary}
@@ -254,7 +263,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
       {activeTab === "valoracion" ? (
         <Panel>
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-            Valoracion multidimensional
+            Valoración multidimensional
           </p>
           <div className="mt-5 grid gap-5 md:grid-cols-2">
             <div>
@@ -274,7 +283,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               <p className="mt-2 text-sm leading-6 text-ink">{profile.functionalStatus}</p>
             </div>
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Cognicion</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Cognición</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.cognitiveStatus}</p>
             </div>
             <div>
@@ -286,7 +295,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
               <p className="mt-2 text-sm leading-6 text-ink">{profile.socialStatus}</p>
             </div>
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nutricion</h3>
+              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">Nutrición</h3>
               <p className="mt-2 text-sm leading-6 text-ink">{profile.nutritionStatus}</p>
             </div>
           </div>
@@ -343,7 +352,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
           </div>
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Ultimas mediciones
+              Últimas mediciones
             </p>
             <MeasurementGrid items={profile.measurements} />
           </div>
@@ -361,7 +370,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
           </div>
           <div>
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
-              Cronologia clinica
+              Cronología clínica
             </p>
             <TimelineList items={profile.timeline} />
           </div>
