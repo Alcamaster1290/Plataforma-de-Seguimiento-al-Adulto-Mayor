@@ -15,8 +15,8 @@ const sourceSerif = Source_Serif_4({
 });
 
 export const metadata: Metadata = {
-  title: "Plataforma de Seguimiento del Adulto Mayor",
-  description: "MVP de continuidad de cuidados para seguimiento del adulto mayor.",
+  title: "Sistema de cuidado en casa",
+  description: "MVP de continuidad de cuidados para seguimiento del adulto mayor en casa.",
 };
 
 export default function RootLayout({
