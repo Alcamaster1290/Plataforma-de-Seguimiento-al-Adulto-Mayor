@@ -75,35 +75,42 @@ export function DoctorDashboardView() {
           </div>
           <div className="flex flex-wrap gap-2">
             {dashboard.openAlerts > 0 ? (
-              <Badge tone="danger">{dashboard.openAlerts} alertas abiertas</Badge>
+              <Link href="#alertas">
+                <Badge tone="danger" className="cursor-pointer transition hover:brightness-95">{dashboard.openAlerts} alertas abiertas</Badge>
+              </Link>
             ) : null}
             {dashboard.overdueFollowUps > 0 ? (
-              <Badge tone="warning">{dashboard.overdueFollowUps} seguimientos vencidos</Badge>
+              <Link href="#seguimientos">
+                <Badge tone="warning" className="cursor-pointer transition hover:brightness-95">{dashboard.overdueFollowUps} seguimientos vencidos</Badge>
+              </Link>
             ) : null}
           </div>
         </div>
       </section>
 
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Pacientes activos" value={dashboard.activePatients} />
+        <StatCard label="Pacientes activos" value={dashboard.activePatients} href="/doctor/patients" />
         <StatCard
           label="Alertas abiertas"
           value={dashboard.openAlerts}
           tone="danger"
+          href="#alertas"
         />
         <StatCard
           label="Seguimientos vencidos"
           value={dashboard.overdueFollowUps}
           tone="warning"
+          href="#seguimientos"
         />
         <StatCard
           label="Tareas pendientes"
           value={dashboard.pendingTasks}
           tone="accent"
+          href="#prioridad"
         />
       </section>
 
-      <section className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
+      <section id="prioridad" className="grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
         <Panel>
           <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -163,14 +170,14 @@ export function DoctorDashboardView() {
         </Panel>
 
         <div className="space-y-6">
-          <div>
+          <div id="alertas">
             <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-muted">
               Alertas recientes
             </p>
             <AlertList items={dashboard.recentAlerts} />
           </div>
 
-          <Panel>
+          <Panel id="seguimientos">
             <div className="flex items-center justify-between gap-3">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted">
                 Próximos seguimientos

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { buttonStyles, Select } from "@/components/ui/primitives";
 import { useDemoData } from "@/lib/demo-state/store";
 import { getRoleActorOptions } from "@/lib/selectors/queries";
@@ -93,6 +93,7 @@ export function RoleShell({
   const meta = roleMeta[role];
   const selectedActor = currentActorId(role, session) ?? actorOptions[0]?.id ?? "";
   const useBottomNav = role !== "doctor";
+  const [headerExpanded, setHeaderExpanded] = useState(true);
 
   return (
     <div className="app-shell">
@@ -162,17 +163,34 @@ export function RoleShell({
 
         <div className="flex min-h-screen flex-1 flex-col">
           <header className="sticky top-0 z-40 border-b border-border bg-white/78 backdrop-blur lg:hidden">
-            <div className="space-y-4 px-4 py-4 md:px-6">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
+            <div className="px-4 py-3 md:px-6">
+              {/* Top bar — always visible */}
+              <div className="flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  onClick={() => setHeaderExpanded((v) => !v)}
+                  aria-expanded={headerExpanded}
+                  className="flex min-w-0 items-center gap-2"
+                >
                   <p className={cn("text-xs font-semibold uppercase tracking-[0.16em]", meta.tint)}>
                     {meta.title}
                   </p>
-                  <h1 className="mt-1 font-display text-3xl leading-tight text-ink">
-                    {meta.heading}
-                  </h1>
-                  <p className="mt-1 text-sm text-muted">{meta.caption}</p>
-                </div>
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    viewBox="0 0 16 16"
+                    fill="currentColor"
+                    className={cn(
+                      "size-4 shrink-0 text-muted transition-transform duration-200",
+                      headerExpanded ? "rotate-180" : "",
+                    )}
+                  >
+                    <path
+                      fillRule="evenodd"
+                      d="M4.22 6.22a.75.75 0 0 1 1.06 0L8 8.94l2.72-2.72a.75.75 0 1 1 1.06 1.06l-3.25 3.25a.75.75 0 0 1-1.06 0L4.22 7.28a.75.75 0 0 1 0-1.06Z"
+                      clipRule="evenodd"
+                    />
+                  </svg>
+                </button>
                 <Link
                   href="/"
                   className={cn(
@@ -184,31 +202,40 @@ export function RoleShell({
                 </Link>
               </div>
 
-              <div className={cn("rounded-[1.35rem] p-3", meta.surface)}>
-                <label
-                  htmlFor={`mobile-actor-${role}`}
-                  className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-muted"
-                >
-                  Perfil demo
-                </label>
-                <Select
-                  id={`mobile-actor-${role}`}
-                  value={selectedActor}
-                  onChange={(event) => setActor(role, event.target.value)}
-                >
-                  {actorOptions.map((option) => (
-                    <option key={option.id} value={option.id}>
-                      {option.label}
-                    </option>
-                  ))}
-                </Select>
-              </div>
+              {/* Expandable section */}
+              {headerExpanded && (
+                <div className="mt-3 space-y-3">
+                  <div>
+                    <h1 className="font-display text-3xl leading-tight text-ink">{meta.heading}</h1>
+                    <p className="mt-1 text-sm text-muted">{meta.caption}</p>
+                  </div>
+                  <div className={cn("rounded-[1.35rem] p-3", meta.surface)}>
+                    <label
+                      htmlFor={`mobile-actor-${role}`}
+                      className="mb-2 block text-xs font-semibold uppercase tracking-[0.14em] text-muted"
+                    >
+                      Perfil demo
+                    </label>
+                    <Select
+                      id={`mobile-actor-${role}`}
+                      value={selectedActor}
+                      onChange={(event) => setActor(role, event.target.value)}
+                    >
+                      {actorOptions.map((option) => (
+                        <option key={option.id} value={option.id}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+              )}
 
+              {/* Doctor nav — always visible */}
               {role === "doctor" ? (
-                <nav className="flex gap-2 overflow-x-auto pb-1">
+                <nav className="mt-3 flex gap-2 overflow-x-auto pb-1">
                   {navigation[role].map((item) => {
                     const active = pathname.startsWith(item.href);
-
                     return (
                       <Link
                         key={item.href}
