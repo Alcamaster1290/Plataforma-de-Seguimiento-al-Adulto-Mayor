@@ -87,7 +87,7 @@ export const users: User[] = [
     role: "patient",
     fullName: "Julio Paredes",
     email: "julio.paredes@demo.pe",
-    phone: "911100002",
+    phone: "995840850",
     createdAt,
     updatedAt: DEMO_NOW,
   },
