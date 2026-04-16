@@ -34,6 +34,10 @@ export function internalError(message = "Ocurrio un error interno.") {
   return new AppError(500, message, "INTERNAL_ERROR");
 }
 
+export function serviceUnavailable(message: string, details?: unknown) {
+  return new AppError(503, message, "SERVICE_UNAVAILABLE", details);
+}
+
 export function parseRequestJson<T>(value: T | null) {
   if (value == null) {
     throw badRequest("El cuerpo del request es requerido.");
@@ -66,6 +70,23 @@ export function normalizeError(error: unknown): AppError {
   }
 
   if (error instanceof Error) {
+    if (
+      error.name === "PrismaClientInitializationError" &&
+      /can't reach database server/i.test(error.message)
+    ) {
+      return serviceUnavailable(
+        "La base de datos no es accesible desde el servidor. En Vercel configura DATABASE_URL y DIRECT_URL hacia una base PostgreSQL remota; localhost no funciona en produccion.",
+      );
+    }
+
+    if (/DATABASE_URL no esta configurada en Vercel/i.test(error.message)) {
+      return serviceUnavailable(error.message);
+    }
+
+    if (/DATABASE_URL o DIRECT_URL apuntan a localhost en Vercel/i.test(error.message)) {
+      return serviceUnavailable(error.message);
+    }
+
     return internalError(error.message);
   }
 
