@@ -44,9 +44,9 @@ export function PatientReportView() {
 
       <form
         className="space-y-6"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          submitPatientStatus({
+          await submitPatientStatus({
             patientId,
             patientUserId,
             wellbeing,

@@ -1,21 +1,37 @@
 import { NextResponse } from "next/server";
 import { getAnthropicClient } from "@/lib/ai/claude";
 import { buildPatientContext, FOLLOW_UP_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
-import type { PatientProfileView } from "@/lib/selectors/queries";
+import { badRequest, handleRouteError, internalError } from "@/lib/server/errors";
+import { followUpAiRequestSchema } from "@/lib/server/validation/ai";
+
+function parseModelJson(text: string) {
+  const normalized = text.replace(/^```json\s*|\s*```$/g, "").trim();
+
+  try {
+    return JSON.parse(normalized || "{}") as unknown;
+  } catch {
+    throw internalError("La respuesta del modelo no devolvio un JSON valido.");
+  }
+}
 
 export async function POST(request: Request) {
   try {
-    const { form, patientContext } = (await request.json()) as {
-      form: { changesSinceLast: string; newSymptoms: string; adherence: string };
-      patientContext: PatientProfileView;
-    };
+    let payload: unknown;
+
+    try {
+      payload = await request.json();
+    } catch {
+      throw badRequest("El body JSON de sugerencia de seguimiento es invalido.");
+    }
+
+    const { form, patientContext } = followUpAiRequestSchema.parse(payload);
 
     const userMessage = `CONTEXTO DEL PACIENTE:
 ${buildPatientContext(patientContext)}
 
-DATOS DE LA NOTA DE EVOLUCIÓN:
-Cambios desde último control: ${form.changesSinceLast || "(no especificado)"}
-Síntomas nuevos: ${form.newSymptoms || "(ninguno reportado)"}
+DATOS DE LA NOTA DE EVOLUCION:
+Cambios desde ultimo control: ${form.changesSinceLast || "(no especificado)"}
+Sintomas nuevos: ${form.newSymptoms || "(ninguno reportado)"}
 Adherencia al tratamiento: ${form.adherence || "(no especificada)"}
 
 Genera las sugerencias JSON para observations y clinicalDecision.`;
@@ -30,10 +46,8 @@ Genera las sugerencias JSON para observations y clinicalDecision.`;
     const text =
       response.content[0].type === "text" ? response.content[0].text : "{}";
 
-    const parsed = JSON.parse(text);
-    return NextResponse.json(parsed);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Error desconocido";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(parseModelJson(text));
+  } catch (error) {
+    return handleRouteError(error);
   }
 }

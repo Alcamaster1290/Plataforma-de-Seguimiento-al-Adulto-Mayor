@@ -19,11 +19,11 @@ import type {
   Assessment,
   AssessmentType,
   CareTask,
+  DependencyLevel,
   FollowUpContactType,
   FollowUpEvent,
   MeasurementType,
   RiskLevel,
-  DependencyLevel,
   TaskPriority,
   WellbeingStatus,
 } from "@/lib/domain/types";
@@ -118,23 +118,104 @@ type DemoAction =
   | { type: "incident/report"; payload: ReportIncidentInput }
   | { type: "patient-status/submit"; payload: SubmitPatientStatusInput };
 
+type PersistenceMode = "server" | "fallback";
+
 interface DemoDataContextValue {
   state: DemoStoreState;
   session: DemoSession;
   hydrated: boolean;
   setActor: (role: "doctor" | "caregiver" | "patient", id: string) => void;
-  resetDemoState: () => void;
-  createAssessment: (input: CreateAssessmentInput) => void;
-  createFollowUpEvent: (input: CreateFollowUpInput) => void;
-  resolveTask: (input: ResolveTaskInput) => void;
-  reportIncident: (input: ReportIncidentInput) => void;
-  submitPatientStatus: (input: SubmitPatientStatusInput) => void;
+  resetDemoState: () => Promise<void>;
+  createAssessment: (input: CreateAssessmentInput) => Promise<void>;
+  createFollowUpEvent: (input: CreateFollowUpInput) => Promise<void>;
+  resolveTask: (input: ResolveTaskInput) => Promise<void>;
+  reportIncident: (input: ReportIncidentInput) => Promise<void>;
+  submitPatientStatus: (input: SubmitPatientStatusInput) => Promise<void>;
 }
+
+interface PersistedDemoPayload {
+  session?: DemoSession;
+  data?: DemoStoreState;
+}
+
+interface AppStateResponse {
+  data: DemoStoreState;
+}
+
+const DEFAULT_SESSION: DemoSession = {
+  doctorId: "doctor-mariana",
+  caregiverId: "caregiver-elena",
+  patientId: "patient-rosa",
+};
 
 const DemoDataContext = createContext<DemoDataContextValue | null>(null);
 
 function nowIso() {
   return new Date().toISOString();
+}
+
+function readPersistedPayload(): PersistedDemoPayload | null {
+  const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+
+  if (!raw) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(raw) as PersistedDemoPayload;
+  } catch {
+    window.localStorage.removeItem(DEMO_STORAGE_KEY);
+    return null;
+  }
+}
+
+async function readJsonResponse<T>(response: Response) {
+  const text = await response.text();
+
+  if (!text) {
+    return null as T;
+  }
+
+  return JSON.parse(text) as T;
+}
+
+async function fetchAppStateFromServer() {
+  const response = await fetch("/api/app-state", {
+    method: "GET",
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error("No fue posible cargar el estado desde PostgreSQL.");
+  }
+
+  const payload = await readJsonResponse<AppStateResponse>(response);
+  return payload.data;
+}
+
+async function postServerMutation(path: string, input?: unknown) {
+  const response = await fetch(path, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: input ? JSON.stringify(input) : undefined,
+  });
+
+  if (!response.ok) {
+    try {
+      const payload = await readJsonResponse<{ error?: string }>(response);
+      throw new Error(payload?.error ?? "La operacion no pudo completarse.");
+    } catch (error) {
+      if (error instanceof Error) {
+        throw error;
+      }
+
+      throw new Error("La operacion no pudo completarse.");
+    }
+  }
+
+  return readJsonResponse<{ ok?: boolean; data?: DemoStoreState }>(response);
 }
 
 function appendAuditLog(
@@ -238,7 +319,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         assessment.id,
         "created",
         nextState.doctors[0]?.userId ?? "user-doctor-mariana",
-        "Se registra una nueva valoración clínica.",
+        "Se registra una nueva valoracion clinica.",
       );
 
       return nextState;
@@ -313,7 +394,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         event.id,
         "created",
         input.createdByUserId,
-        "Se registra un seguimiento y se actualiza la próxima revisión.",
+        "Se registra un seguimiento y se actualiza la proxima revision.",
       );
 
       return nextState;
@@ -353,7 +434,8 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
       if (task && input.markTaskCompleted) {
         task.status = "completed";
         task.completedAt = timestamp;
-        task.completionNote = input.comment || "Registro completado desde reporte rápido.";
+        task.completionNote =
+          input.comment || "Registro completado desde reporte rapido.";
         task.updatedAt = timestamp;
       }
 
@@ -365,10 +447,12 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         contactType: "caregiver_report",
         changesSinceLast: input.incidentDescription,
         newSymptoms: input.symptom,
-        adherence: input.markTaskCompleted ? "Tarea completada" : "Reporte de incidencia",
+        adherence: input.markTaskCompleted
+          ? "Tarea completada"
+          : "Reporte de incidencia",
         observations: input.comment,
         clinicalDecision: input.escalate
-          ? "Elevar a revisión médica prioritaria."
+          ? "Elevar a revision medica prioritaria."
           : "Mantener vigilancia y seguimiento operativo.",
         nextReviewAt: undefined,
         linkedTaskId: task?.id,
@@ -384,7 +468,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
           severity: input.alertSeverity ?? "high",
           status: "open",
           category: "clinical",
-          title: `Incidencia reportada: ${input.symptom || "requiere revisión"}`,
+          title: `Incidencia reportada: ${input.symptom || "requiere revision"}`,
           description: input.incidentDescription || input.comment,
           linkedEventId: event.id,
           createdAt: timestamp,
@@ -442,7 +526,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         observations: input.comment,
         clinicalDecision:
           input.wellbeing === "mal"
-            ? "Priorizar llamada de revisión."
+            ? "Priorizar llamada de revision."
             : "Mantener monitoreo habitual.",
         createdAt: timestamp,
         updatedAt: timestamp,
@@ -472,7 +556,7 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
         event.id,
         "created",
         input.patientUserId,
-        "Paciente envía autorreporte rápido.",
+        "Paciente envia autorreporte rapido.",
       );
 
       return nextState;
@@ -482,45 +566,69 @@ function reducer(state: DemoStoreState, action: DemoAction): DemoStoreState {
   }
 }
 
-interface PersistedDemoPayload {
-  data: DemoStoreState;
-  session: DemoSession;
-}
-
 export function DemoDataProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, cloneDemoSeed);
-  const [session, setSession] = useState<DemoSession>({
-    doctorId: "doctor-mariana",
-    caregiverId: "caregiver-elena",
-    patientId: "patient-rosa",
-  });
+  const [session, setSession] = useState<DemoSession>(DEFAULT_SESSION);
   const [hydrated, setHydrated] = useState(false);
+  const [mode, setMode] = useState<PersistenceMode>("fallback");
+
+  const hydrateFromServer = useCallback(async () => {
+    const nextState = await fetchAppStateFromServer();
+    dispatch({ type: "hydrate", payload: nextState });
+    setMode("server");
+  }, []);
 
   useEffect(() => {
-    const raw = window.localStorage.getItem(DEMO_STORAGE_KEY);
+    let active = true;
+    const persisted = readPersistedPayload();
 
-    if (!raw) {
-      setHydrated(true);
-      return;
+    if (persisted?.session) {
+      setSession({ ...DEFAULT_SESSION, ...persisted.session });
     }
 
-    try {
-      const parsed = JSON.parse(raw) as PersistedDemoPayload;
-      if (parsed.data) dispatch({ type: "hydrate", payload: parsed.data });
-      if (parsed.session) setSession(parsed.session);
-    } catch {
-      window.localStorage.removeItem(DEMO_STORAGE_KEY);
-    } finally {
-      setHydrated(true);
-    }
+    const fallbackState = persisted?.data;
+
+    void (async () => {
+      try {
+        const nextState = await fetchAppStateFromServer();
+
+        if (!active) return;
+
+        dispatch({ type: "hydrate", payload: nextState });
+        setMode("server");
+      } catch {
+        if (!active) return;
+
+        if (fallbackState) {
+          dispatch({ type: "hydrate", payload: fallbackState });
+        }
+
+        setMode("fallback");
+      } finally {
+        if (active) {
+          setHydrated(true);
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   useEffect(() => {
     if (!hydrated) return;
 
-    const payload: PersistedDemoPayload = { data: state, session };
+    const payload: PersistedDemoPayload =
+      mode === "server"
+        ? { session }
+        : {
+            session,
+            data: state,
+          };
+
     window.localStorage.setItem(DEMO_STORAGE_KEY, JSON.stringify(payload));
-  }, [hydrated, session, state]);
+  }, [hydrated, mode, session, state]);
 
   const setActor = useCallback(
     (role: "doctor" | "caregiver" | "patient", id: string) => {
@@ -529,14 +637,89 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
     [],
   );
 
-  const resetDemoState = useCallback(() => {
+  const runServerMutation = useCallback(
+    async (path: string, input?: unknown) => {
+      await postServerMutation(path, input);
+      await hydrateFromServer();
+    },
+    [hydrateFromServer],
+  );
+
+  const resetDemoState = useCallback(async () => {
+    setSession(DEFAULT_SESSION);
+
+    if (mode === "server") {
+      const payload = await postServerMutation("/api/app-state/reset");
+      if (payload?.data) {
+        dispatch({ type: "reset", payload: payload.data });
+      } else {
+        await hydrateFromServer();
+      }
+      return;
+    }
+
     dispatch({ type: "reset", payload: cloneDemoSeed() });
-    setSession({
-      doctorId: "doctor-mariana",
-      caregiverId: "caregiver-elena",
-      patientId: "patient-rosa",
-    });
-  }, []);
+  }, [hydrateFromServer, mode]);
+
+  const createAssessment = useCallback(
+    async (input: CreateAssessmentInput) => {
+      if (mode === "server") {
+        await runServerMutation("/api/assessments", input);
+        return;
+      }
+
+      dispatch({ type: "assessment/create", payload: input });
+    },
+    [mode, runServerMutation],
+  );
+
+  const createFollowUpEvent = useCallback(
+    async (input: CreateFollowUpInput) => {
+      if (mode === "server") {
+        await runServerMutation("/api/follow-ups", input);
+        return;
+      }
+
+      dispatch({ type: "follow-up/create", payload: input });
+    },
+    [mode, runServerMutation],
+  );
+
+  const resolveTask = useCallback(
+    async (input: ResolveTaskInput) => {
+      if (mode === "server") {
+        await runServerMutation("/api/tasks/resolve", input);
+        return;
+      }
+
+      dispatch({ type: "task/resolve", payload: input });
+    },
+    [mode, runServerMutation],
+  );
+
+  const reportIncident = useCallback(
+    async (input: ReportIncidentInput) => {
+      if (mode === "server") {
+        await runServerMutation("/api/incidents", input);
+        return;
+      }
+
+      dispatch({ type: "incident/report", payload: input });
+    },
+    [mode, runServerMutation],
+  );
+
+  const submitPatientStatus = useCallback(
+    async (input: SubmitPatientStatusInput) => {
+      if (mode === "server") {
+        await runServerMutation("/api/patient-status", input);
+        return;
+      }
+
+      dispatch({ type: "patient-status/submit", payload: input });
+    },
+    [mode, runServerMutation],
+  );
 
   const value = useMemo<DemoDataContextValue>(
     () => ({
@@ -545,17 +728,24 @@ export function DemoDataProvider({ children }: { children: ReactNode }) {
       hydrated,
       setActor,
       resetDemoState,
-      createAssessment: (input) =>
-        dispatch({ type: "assessment/create", payload: input }),
-      createFollowUpEvent: (input) =>
-        dispatch({ type: "follow-up/create", payload: input }),
-      resolveTask: (input) => dispatch({ type: "task/resolve", payload: input }),
-      reportIncident: (input) =>
-        dispatch({ type: "incident/report", payload: input }),
-      submitPatientStatus: (input) =>
-        dispatch({ type: "patient-status/submit", payload: input }),
+      createAssessment,
+      createFollowUpEvent,
+      resolveTask,
+      reportIncident,
+      submitPatientStatus,
     }),
-    [hydrated, resetDemoState, session, setActor, state],
+    [
+      createAssessment,
+      createFollowUpEvent,
+      hydrated,
+      reportIncident,
+      resetDemoState,
+      resolveTask,
+      session,
+      setActor,
+      state,
+      submitPatientStatus,
+    ],
   );
 
   return (

@@ -1,28 +1,44 @@
 import { NextResponse } from "next/server";
 import { getAnthropicClient } from "@/lib/ai/claude";
 import { buildPatientContext, ASSESSMENT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
-import type { PatientProfileView } from "@/lib/selectors/queries";
+import { badRequest, handleRouteError, internalError } from "@/lib/server/errors";
+import { assessmentAiRequestSchema } from "@/lib/server/validation/ai";
+
+function parseModelJson(text: string) {
+  const normalized = text.replace(/^```json\s*|\s*```$/g, "").trim();
+
+  try {
+    return JSON.parse(normalized || "{}") as unknown;
+  } catch {
+    throw internalError("La respuesta del modelo no devolvio un JSON valido.");
+  }
+}
 
 export async function POST(request: Request) {
   try {
-    const { form, patientContext } = (await request.json()) as {
-      form: Record<string, string>;
-      patientContext: PatientProfileView;
-    };
+    let payload: unknown;
+
+    try {
+      payload = await request.json();
+    } catch {
+      throw badRequest("El body JSON de sugerencia de valoracion es invalido.");
+    }
+
+    const { form, patientContext } = assessmentAiRequestSchema.parse(payload);
 
     const userMessage = `CONTEXTO DEL PACIENTE:
 ${buildPatientContext(patientContext)}
 
-DATOS DE VALORACIÓN ACTUALES:
+DATOS DE VALORACION ACTUALES:
 Dependencia funcional: ${form.functionalDependency || "(no especificado)"}
-Riesgo de caídas: ${form.fallRisk || "(no especificado)"}
-Cognición: ${form.cognition || "(no especificado)"}
+Riesgo de caidas: ${form.fallRisk || "(no especificado)"}
+Cognicion: ${form.cognition || "(no especificado)"}
 Estado afectivo: ${form.affectiveState || "(no especificado)"}
 Soporte social: ${form.socialSupport || "(no especificado)"}
-Nutrición: ${form.nutrition || "(no especificado)"}
-Síndromes geriátricos: ${form.geriatricSyndromes || "(no especificado)"}
+Nutricion: ${form.nutrition || "(no especificado)"}
+Sindromes geriatricos: ${form.geriatricSyndromes || "(no especificado)"}
 Signos vitales: ${form.vitalSigns || "(no especificado)"}
-Resumen clínico actual: ${form.summary || "(no especificado)"}
+Resumen clinico actual: ${form.summary || "(no especificado)"}
 
 Genera las sugerencias JSON para riskLevel, dependencyLevel, controlFrequency y followUpPlan.`;
 
@@ -36,10 +52,8 @@ Genera las sugerencias JSON para riskLevel, dependencyLevel, controlFrequency y 
     const text =
       response.content[0].type === "text" ? response.content[0].text : "{}";
 
-    const parsed = JSON.parse(text);
-    return NextResponse.json(parsed);
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Error desconocido";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json(parseModelJson(text));
+  } catch (error) {
+    return handleRouteError(error);
   }
 }

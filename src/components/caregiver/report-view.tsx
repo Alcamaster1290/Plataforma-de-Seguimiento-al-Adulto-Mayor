@@ -97,9 +97,9 @@ export function CaregiverReportView({ patientId }: { patientId: string }) {
 
       <form
         className="space-y-4"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          reportIncident({
+          await reportIncident({
             patientId,
             caregiverId,
             createdByUserId: caregiverUserId,

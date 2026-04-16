@@ -130,7 +130,9 @@ export function DemoEntry() {
             </Button>
             <button
               type="button"
-              onClick={resetDemoState}
+              onClick={() => {
+                void resetDemoState();
+              }}
               className={buttonStyles({ tone: "secondary" })}
             >
               Reiniciar demo local

@@ -1,17 +1,21 @@
 import { getAnthropicClient } from "@/lib/ai/claude";
 import { buildPatientContext, CHAT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
-import type { PatientProfileView } from "@/lib/selectors/queries";
+import { badRequest, handleRouteError } from "@/lib/server/errors";
+import { chatRequestSchema } from "@/lib/server/validation/ai";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
-    const { message, messages, patientContext } = (await request.json()) as {
-      message: string;
-      messages: Array<{ role: "user" | "assistant"; content: string }>;
-      patientContext: PatientProfileView;
-    };
+    let payload: unknown;
 
+    try {
+      payload = await request.json();
+    } catch {
+      throw badRequest("El body JSON del chat IA es invalido.");
+    }
+
+    const { message, messages, patientContext } = chatRequestSchema.parse(payload);
     const systemPrompt = `${CHAT_SYSTEM_PROMPT}\n\nCONTEXTO DEL PACIENTE:\n${buildPatientContext(patientContext)}`;
 
     const encoder = new TextEncoder();
@@ -31,8 +35,8 @@ export async function POST(request: Request) {
 
           await messageStream.finalMessage();
           controller.close();
-        } catch (err) {
-          controller.error(err);
+        } catch (error) {
+          controller.error(error);
         }
       },
     });
@@ -40,11 +44,7 @@ export async function POST(request: Request) {
     return new Response(stream, {
       headers: { "Content-Type": "text/plain; charset=utf-8" },
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Error desconocido";
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+  } catch (error) {
+    return handleRouteError(error);
   }
 }

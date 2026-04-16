@@ -1,48 +1,47 @@
 import { getAnthropicClient } from "@/lib/ai/claude";
+import { toAnthropicAppError } from "@/lib/ai/anthropic-errors";
 import { buildPatientContext, REPORT_SYSTEM_PROMPT, MODEL } from "@/lib/ai/prompts";
-import type { PatientProfileView } from "@/lib/selectors/queries";
+import { badRequest, handleRouteError } from "@/lib/server/errors";
+import { reportAiRequestSchema } from "@/lib/server/validation/ai";
 
 export const maxDuration = 60;
 
 export async function POST(request: Request) {
   try {
-    const { patientContext } = (await request.json()) as {
-      patientContext: PatientProfileView;
-    };
+    let payload: unknown;
 
-    const userMessage = `Genera el informe clínico narrativo completo para el siguiente paciente:\n\n${buildPatientContext(patientContext)}`;
+    try {
+      payload = await request.json();
+    } catch {
+      throw badRequest("El body JSON del informe IA es invalido.");
+    }
 
-    const encoder = new TextEncoder();
-    const stream = new ReadableStream({
-      async start(controller) {
-        try {
-          const messageStream = getAnthropicClient().messages.stream({
-            model: MODEL,
-            max_tokens: 1500,
-            system: REPORT_SYSTEM_PROMPT,
-            messages: [{ role: "user", content: userMessage }],
-          });
+    const { patientContext } = reportAiRequestSchema.parse(payload);
+    const userMessage = `Genera el informe clinico narrativo completo para el siguiente paciente:\n\n${buildPatientContext(patientContext)}`;
 
-          messageStream.on("text", (text: string) => {
-            controller.enqueue(encoder.encode(text));
-          });
-
-          await messageStream.finalMessage();
-          controller.close();
-        } catch (err) {
-          controller.error(err);
-        }
-      },
+    const response = await getAnthropicClient().messages.create({
+      model: MODEL,
+      max_tokens: 1500,
+      system: REPORT_SYSTEM_PROMPT,
+      messages: [{ role: "user", content: userMessage }],
     });
 
-    return new Response(stream, {
-      headers: { "Content-Type": "text/plain; charset=utf-8" },
+    const text = response.content
+      .filter((item) => item.type === "text")
+      .map((item) => item.text)
+      .join("\n")
+      .trim();
+
+    return Response.json({
+      text,
     });
-  } catch (err) {
-    const message = err instanceof Error ? err.message : "Error desconocido";
-    return new Response(JSON.stringify({ error: message }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" },
-    });
+  } catch (error) {
+    const anthropicError = toAnthropicAppError(error);
+
+    if (anthropicError) {
+      return handleRouteError(anthropicError);
+    }
+
+    return handleRouteError(error);
   }
 }

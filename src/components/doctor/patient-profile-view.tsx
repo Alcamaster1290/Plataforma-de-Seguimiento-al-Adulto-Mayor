@@ -4,6 +4,10 @@ import Link from "next/link";
 import { useState } from "react";
 import { PatientChatPanel } from "@/components/ai/PatientChatPanel";
 import {
+  DOCTOR_FOLLOW_UP_CONTACT_LABEL,
+  DOCTOR_FOLLOW_UP_CONTACT_PHONE,
+} from "@/lib/config/contacts";
+import {
   AlertList,
   MeasurementGrid,
   MedicationList,
@@ -35,12 +39,16 @@ const tabs: Array<{ id: ProfileTab; label: string }> = [
 const sexLabels = { female: "Femenino", male: "Masculino" };
 
 export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
-  const { state, hydrated } = useDemoData();
+  const { state, session, hydrated } = useDemoData();
   const profile = getPatientProfileView(state, patientId);
   const [activeTab, setActiveTab] = useState<ProfileTab>("hce");
   const [reportOpen, setReportOpen] = useState(false);
   const [reportText, setReportText] = useState("");
   const [generatingReport, setGeneratingReport] = useState(false);
+  const [sendingWhatsapp, setSendingWhatsapp] = useState(false);
+  const [whatsappStatus, setWhatsappStatus] = useState<string | null>(null);
+  const [whatsappError, setWhatsappError] = useState<string | null>(null);
+  const doctorId = session.doctorId ?? state.doctors[0]?.id;
 
   async function generateReport() {
     if (!profile) return;
@@ -59,19 +67,53 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
         setReportText(`No fue posible generar el informe: ${msg}`);
         return;
       }
-      if (!response.body) return;
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        setReportText((prev) => prev + decoder.decode(value, { stream: true }));
-      }
+
+      const data = await response.json().catch(() => ({}));
+      setReportText(data?.text ?? "No se recibio contenido para el informe.");
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Error desconocido";
       setReportText(`No fue posible generar el informe: ${msg}`);
     } finally {
       setGeneratingReport(false);
+    }
+  }
+
+  async function sendFollowUpWhatsapp() {
+    if (!profile || !doctorId || sendingWhatsapp) return;
+
+    setSendingWhatsapp(true);
+    setWhatsappStatus(null);
+    setWhatsappError(null);
+
+    try {
+      const response = await fetch(
+        `/api/doctor/patients/${profile.patientId}/notify-follow-up`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ doctorId }),
+        },
+      );
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(
+          data?.error ?? "No fue posible enviar el seguimiento por WhatsApp.",
+        );
+      }
+
+      setWhatsappStatus(
+        `Seguimiento enviado a ${profile.patientName}. Contacto medico visible: ${DOCTOR_FOLLOW_UP_CONTACT_PHONE}.`,
+      );
+    } catch (error) {
+      setWhatsappError(
+        error instanceof Error
+          ? error.message
+          : "No fue posible enviar el seguimiento por WhatsApp.",
+      );
+    } finally {
+      setSendingWhatsapp(false);
     }
   }
 
@@ -254,6 +296,36 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
                 {profile.emergencyContactName}
               </p>
               <p className="mt-1">{formatPhone(profile.emergencyContactPhone)}</p>
+            </div>
+
+            <div className="mt-4 rounded-xl border border-border bg-surface p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.12em] text-muted">
+                {DOCTOR_FOLLOW_UP_CONTACT_LABEL}
+              </p>
+              <p className="mt-2 text-sm font-semibold text-ink">
+                {DOCTOR_FOLLOW_UP_CONTACT_PHONE}
+              </p>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Envia un aviso de seguimiento al paciente desde la ficha medica, sin exponer secretos en el cliente.
+              </p>
+              <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <Button
+                  tone="secondary"
+                  onClick={sendFollowUpWhatsapp}
+                  disabled={sendingWhatsapp || !doctorId}
+                  className="w-full sm:w-auto"
+                >
+                  {sendingWhatsapp
+                    ? "Enviando WhatsApp..."
+                    : "Enviar seguimiento por WhatsApp"}
+                </Button>
+                {whatsappStatus ? (
+                  <p className="text-sm text-success">{whatsappStatus}</p>
+                ) : null}
+                {whatsappError ? (
+                  <p className="text-sm text-danger">{whatsappError}</p>
+                ) : null}
+              </div>
             </div>
           </Panel>
         </section>

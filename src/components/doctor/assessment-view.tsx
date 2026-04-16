@@ -189,9 +189,9 @@ export function DoctorAssessmentView({ patientId }: { patientId: string }) {
 
       <form
         className="space-y-4"
-        onSubmit={(event) => {
+        onSubmit={async (event) => {
           event.preventDefault();
-          createAssessment({
+          await createAssessment({
             patientId,
             doctorId,
             ...form,
