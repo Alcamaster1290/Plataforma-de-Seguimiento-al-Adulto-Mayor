@@ -7,7 +7,6 @@ const postgresUrlSchema = z
 
 const rawServerEnvSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  VERCEL: z.string().trim().optional(),
   DATABASE_URL: postgresUrlSchema.optional(),
   DIRECT_URL: postgresUrlSchema.optional(),
   POSTGRES_HOST: z.string().trim().min(1).default("localhost"),
@@ -77,31 +76,12 @@ function buildDatabaseUrl(raw: z.infer<typeof rawServerEnvSchema>) {
   )}@${raw.POSTGRES_HOST}:${raw.POSTGRES_PORT}/${raw.POSTGRES_DB}?schema=public`;
 }
 
-function isLocalDatabaseUrl(value: string) {
-  return /@(localhost|127\.0\.0\.1|\[::1\])(?::\d+)?[/?]/i.test(value);
-}
-
 export function getServerEnv(): ServerEnv {
   if (cachedEnv) return cachedEnv;
 
   const raw = rawServerEnvSchema.parse(process.env);
   const databaseUrl = raw.DATABASE_URL ?? buildDatabaseUrl(raw);
   const directUrl = raw.DIRECT_URL ?? databaseUrl;
-  const isVercelRuntime = raw.VERCEL === "1";
-
-  if (isVercelRuntime) {
-    if (!raw.DATABASE_URL) {
-      throw new Error(
-        "DATABASE_URL no esta configurada en Vercel. Vercel no puede conectarse a PostgreSQL local en localhost:5432; configura una base PostgreSQL remota y define DATABASE_URL y DIRECT_URL.",
-      );
-    }
-
-    if (isLocalDatabaseUrl(databaseUrl) || isLocalDatabaseUrl(directUrl)) {
-      throw new Error(
-        "DATABASE_URL o DIRECT_URL apuntan a localhost en Vercel. Usa una base PostgreSQL remota accesible desde Vercel.",
-      );
-    }
-  }
 
   cachedEnv = {
     nodeEnv: raw.NODE_ENV,
