@@ -86,6 +86,7 @@ export interface PatientListFilters {
 export interface PatientListItem {
   id: string;
   fullName: string;
+  phone: string;
   age: number;
   district: string;
   riskLevel: RiskLevel;
@@ -426,6 +427,7 @@ function getPatientListItem(state: DemoStoreState, patientId: string): PatientLi
   return {
     id: patient.id,
     fullName: user.fullName,
+    phone: user.phone,
     age: calculateAge(patient.birthDate),
     district: patient.district,
     riskLevel: summary.riskLevel,
@@ -443,16 +445,28 @@ function getPatientListItem(state: DemoStoreState, patientId: string): PatientLi
   };
 }
 
+function normalizePhoneSearch(value: string) {
+  return value.replace(/\D/g, "");
+}
+
 function matchesFilters(item: PatientListItem, filters?: Partial<PatientListFilters>) {
   if (!filters) return true;
 
   const search = filters.search?.trim().toLowerCase();
+  const normalizedSearchPhone = normalizePhoneSearch(filters.search ?? "");
+  const normalizedItemPhone = normalizePhoneSearch(item.phone);
+  const normalizedItemPhoneWithCountry =
+    normalizedItemPhone.length === 9 ? `51${normalizedItemPhone}` : normalizedItemPhone;
+
   if (
     search &&
     !(
       item.fullName.toLowerCase().includes(search) ||
       item.district.toLowerCase().includes(search) ||
-      item.caregiverNames.join(" ").toLowerCase().includes(search)
+      item.caregiverNames.join(" ").toLowerCase().includes(search) ||
+      (normalizedSearchPhone.length > 0 &&
+        (normalizedItemPhone.includes(normalizedSearchPhone) ||
+          normalizedItemPhoneWithCountry.includes(normalizedSearchPhone)))
     )
   ) {
     return false;

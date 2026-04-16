@@ -19,7 +19,7 @@ import {
   getFilterOptions,
   type PatientListFilters,
 } from "@/lib/selectors/queries";
-import { formatDateTime, relativeLabel } from "@/lib/utils/format";
+import { formatDateTime, formatPhone, relativeLabel } from "@/lib/utils/format";
 
 const initialFilters: PatientListFilters = {
   search: "",
@@ -74,7 +74,7 @@ export function DoctorPatientsView() {
             onChange={(event) =>
               setFilters((current) => ({ ...current, search: event.target.value }))
             }
-            placeholder="Buscar paciente, distrito o cuidador"
+            placeholder="Buscar paciente, telefono, distrito o cuidador"
             className="min-w-56 xl:col-span-1"
           />
 
@@ -205,7 +205,7 @@ export function DoctorPatientsView() {
                     <td className="py-4">
                       <p className="font-semibold text-ink">{patient.fullName}</p>
                       <p className="text-sm text-muted">
-                        {patient.age} años · {patient.district}
+                        {patient.age} años · {patient.district} · {formatPhone(patient.phone)}
                       </p>
                     </td>
                     <td className="py-4">
@@ -281,7 +281,7 @@ export function DoctorPatientsView() {
                   <div>
                     <h3 className="text-base font-semibold text-ink">{patient.fullName}</h3>
                     <p className="text-sm text-muted">
-                      {patient.age} años · {patient.district}
+                      {patient.age} años · {patient.district} · {formatPhone(patient.phone)}
                     </p>
                   </div>
 
