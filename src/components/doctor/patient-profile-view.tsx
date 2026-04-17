@@ -227,7 +227,7 @@ export function DoctorPatientProfileView({ patientId }: { patientId: string }) {
             onClick={() => setActiveTab(tab.id)}
             className={`min-h-11 rounded-xl px-4 text-sm font-semibold transition whitespace-nowrap ${
               activeTab === tab.id
-                ? "bg-ink text-white"
+                ? "bg-primary-strong text-white"
                 : "text-muted hover:bg-white/80 hover:text-ink"
             }`}
           >

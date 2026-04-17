@@ -8,7 +8,13 @@ import type {
 import Link from "next/link";
 import { cn } from "@/lib/utils/cn";
 
-export type ButtonTone = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonTone =
+  | "primary"
+  | "secondary"
+  | "ghost"
+  | "danger"
+  | "cta"
+  | "whatsapp";
 export type ButtonSize = "sm" | "md" | "lg";
 
 export function buttonStyles({
@@ -22,13 +28,17 @@ export function buttonStyles({
 } = {}) {
   const tones: Record<ButtonTone, string> = {
     primary:
-      "rounded-2xl bg-ink text-white shadow-[0_22px_38px_-26px_rgba(20,34,62,0.92)] ring-1 ring-[rgba(20,34,62,0.12)] hover:-translate-y-[1px] hover:bg-accent-strong active:translate-y-0 focus-visible:outline-accent",
+      "rounded-2xl bg-primary text-white shadow-[0_22px_38px_-26px_rgba(8,145,178,0.7)] ring-1 ring-[rgba(8,145,178,0.2)] hover:-translate-y-[1px] hover:bg-primary-strong active:translate-y-0 focus-visible:outline-primary",
     secondary:
-      "rounded-2xl bg-white/92 text-ink shadow-[0_16px_28px_-28px_rgba(20,34,62,0.45)] ring-1 ring-border hover:bg-white hover:text-accent-strong focus-visible:outline-accent",
+      "rounded-2xl bg-white/92 text-ink shadow-[0_16px_28px_-28px_rgba(20,34,62,0.45)] ring-1 ring-border hover:bg-white hover:text-primary-strong focus-visible:outline-primary",
     ghost:
-      "rounded-2xl bg-transparent text-muted ring-1 ring-transparent hover:bg-white/88 hover:text-ink focus-visible:outline-accent",
+      "rounded-2xl bg-transparent text-muted ring-1 ring-transparent hover:bg-white/88 hover:text-ink focus-visible:outline-primary",
     danger:
       "rounded-2xl bg-danger text-white shadow-[0_22px_38px_-26px_rgba(126,55,39,0.7)] ring-1 ring-[rgba(126,55,39,0.14)] hover:-translate-y-[1px] hover:brightness-[1.04] active:translate-y-0 focus-visible:outline-danger",
+    cta:
+      "rounded-2xl bg-accent-cta text-white shadow-[0_22px_38px_-26px_rgba(5,150,105,0.65)] ring-1 ring-[rgba(5,150,105,0.22)] hover:-translate-y-[1px] hover:bg-accent-cta-strong active:translate-y-0 focus-visible:outline-accent-cta",
+    whatsapp:
+      "rounded-2xl bg-[#25D366] text-white shadow-[0_22px_38px_-26px_rgba(37,211,102,0.7)] ring-1 ring-[rgba(37,211,102,0.24)] hover:-translate-y-[1px] hover:bg-[#1ebe5a] active:translate-y-0 focus-visible:outline-[#25D366]",
   };
 
   const sizes: Record<ButtonSize, string> = {
@@ -95,12 +105,13 @@ export function Badge({
   className,
 }: {
   children: ReactNode;
-  tone?: "neutral" | "accent" | "success" | "warning" | "danger";
+  tone?: "neutral" | "accent" | "primary" | "success" | "warning" | "danger";
   className?: string;
 }) {
   const tones = {
     neutral: "bg-surface-strong text-muted",
-    accent: "bg-accent-soft text-accent-strong",
+    accent: "bg-primary-soft text-primary-strong",
+    primary: "bg-primary-soft text-primary-strong",
     success: "bg-success-soft text-success",
     warning: "bg-warning-soft text-warning",
     danger: "bg-danger-soft text-danger",
@@ -251,4 +262,91 @@ export function LoadingPanel() {
       </div>
     </Panel>
   );
+}
+
+export function SectionHeader({
+  eyebrow,
+  title,
+  description,
+  align = "left",
+  className,
+}: {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  align?: "left" | "center";
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "space-y-3",
+        align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl",
+        className,
+      )}
+    >
+      {eyebrow ? (
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary-strong">
+          {eyebrow}
+        </p>
+      ) : null}
+      <h2 className="font-display text-3xl font-semibold leading-tight text-ink md:text-4xl">
+        {title}
+      </h2>
+      {description ? (
+        <p className="text-base leading-7 text-muted">{description}</p>
+      ) : null}
+    </div>
+  );
+}
+
+export function ServiceCard({
+  icon,
+  title,
+  description,
+  href,
+  className,
+}: {
+  icon: ReactNode;
+  title: string;
+  description: string;
+  href?: string;
+  className?: string;
+}) {
+  const content = (
+    <div
+      className={cn(
+        "surface-shadow group flex h-full flex-col gap-4 rounded-[1.65rem] border border-border/80 bg-white/92 p-6 transition",
+        href && "hover:-translate-y-0.5 hover:border-primary/60 hover:bg-white cursor-pointer",
+        className,
+      )}
+    >
+      <div
+        aria-hidden="true"
+        className="flex size-14 items-center justify-center rounded-2xl bg-primary-soft text-primary-strong transition group-hover:bg-primary group-hover:text-white"
+      >
+        {icon}
+      </div>
+      <div className="space-y-2">
+        <h3 className="font-display text-lg font-semibold text-ink">{title}</h3>
+        <p className="text-sm leading-6 text-muted">{description}</p>
+      </div>
+      {href ? (
+        <p className="mt-auto inline-flex items-center gap-1 text-sm font-semibold text-primary-strong">
+          Conocer más
+          <span aria-hidden="true">→</span>
+        </p>
+      ) : null}
+    </div>
+  );
+
+  if (href) {
+    return (
+      <Link href={href} className="h-full">
+        {content}
+      </Link>
+    );
+  }
+
+  return content;
 }

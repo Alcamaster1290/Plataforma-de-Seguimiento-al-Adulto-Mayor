@@ -34,22 +34,22 @@ const roleMeta: Record<
     title: "Médico",
     heading: "Panel",
     caption: "Pacientes y alertas.",
-    tint: "text-accent-strong",
-    surface: "bg-accent-soft",
+    tint: "text-primary-strong",
+    surface: "bg-primary-soft",
   },
   caregiver: {
     title: "Cuidador",
     heading: "Rutina diaria",
     caption: "Tareas e incidencias.",
-    tint: "text-accent-strong",
-    surface: "bg-sage-soft",
+    tint: "text-primary-strong",
+    surface: "bg-warm/50",
   },
   patient: {
     title: "Paciente",
     heading: "Mi cuidado",
     caption: "Indicaciones y reporte.",
-    tint: "text-accent-strong",
-    surface: "bg-white/80",
+    tint: "text-primary-strong",
+    surface: "bg-accent-cta-soft/60",
   },
 };
 
@@ -67,7 +67,7 @@ function navLinkClass(active: boolean, mobileBottom = false) {
     return cn(
       "inline-flex min-h-12 flex-1 items-center justify-center rounded-2xl px-3 py-3 text-center text-sm font-semibold transition",
       active
-        ? "bg-ink text-white shadow-[0_18px_30px_-24px_rgba(20,34,62,0.9)]"
+        ? "bg-primary-strong text-white shadow-[0_18px_30px_-24px_rgba(8,145,178,0.85)]"
         : "text-muted hover:bg-white/90 hover:text-ink",
     );
   }
@@ -75,7 +75,7 @@ function navLinkClass(active: boolean, mobileBottom = false) {
   return cn(
     "inline-flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-sm font-semibold transition",
     active
-      ? "bg-ink text-white shadow-[0_18px_30px_-24px_rgba(20,34,62,0.9)]"
+      ? "bg-primary-strong text-white shadow-[0_18px_30px_-24px_rgba(8,145,178,0.85)]"
       : "bg-white/74 text-ink ring-1 ring-border hover:bg-white hover:ring-border-strong",
   );
 }
@@ -108,7 +108,7 @@ export function RoleShell({
                   "min-h-0 justify-start px-4 py-2 text-xs uppercase tracking-[0.14em]",
                 )}
               >
-                Demo roles
+                Inicio público
               </Link>
 
               <div className={cn("rounded-[1.6rem] p-5", meta.surface)}>
@@ -198,7 +198,7 @@ export function RoleShell({
                     "min-h-0 shrink-0 px-3 py-2 text-xs uppercase tracking-[0.14em]",
                   )}
                 >
-                  Roles
+                  Inicio
                 </Link>
               </div>
 

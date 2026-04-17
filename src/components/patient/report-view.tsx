@@ -66,7 +66,7 @@ export function PatientReportView() {
                 key={item}
                 className={`cursor-pointer rounded-[1.25rem] border px-4 py-4 text-sm font-semibold transition ${
                   wellbeing === item
-                    ? "border-ink bg-ink text-white"
+                    ? "border-primary-strong bg-primary-strong text-white"
                     : "border-border bg-white/80 text-ink"
                 }`}
               >

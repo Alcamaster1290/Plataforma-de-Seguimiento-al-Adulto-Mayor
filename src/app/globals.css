@@ -1,25 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: oklch(0.975 0.008 248);
-  --surface: oklch(0.992 0.004 252);
-  --surface-strong: oklch(0.962 0.012 248);
-  --border: oklch(0.89 0.014 249);
-  --border-strong: oklch(0.78 0.028 250);
-  --ink: oklch(0.24 0.036 255);
-  --muted: oklch(0.47 0.016 250);
-  --accent: oklch(0.5 0.085 252);
-  --accent-strong: oklch(0.34 0.06 255);
-  --accent-soft: oklch(0.938 0.016 249);
-  --sage: oklch(0.63 0.035 230);
-  --sage-soft: oklch(0.946 0.012 238);
-  --warning: oklch(0.63 0.085 78);
-  --warning-soft: oklch(0.955 0.016 84);
-  --danger: oklch(0.58 0.125 28);
-  --danger-soft: oklch(0.95 0.018 28);
-  --success: oklch(0.5 0.055 220);
-  --success-soft: oklch(0.947 0.014 225);
-  --shadow-color: color-mix(in oklab, var(--accent-strong) 20%, transparent);
+  /* Canvas & surface */
+  --canvas: oklch(0.985 0.005 200);
+  --surface: oklch(1 0 0);
+  --surface-strong: oklch(0.965 0.012 205);
+
+  /* Borders */
+  --border: oklch(0.9 0.012 210);
+  --border-strong: oklch(0.78 0.022 215);
+
+  /* Text */
+  --ink: oklch(0.24 0.03 230);
+  --muted: oklch(0.5 0.018 220);
+
+  /* Primary — cyan médico */
+  --primary: oklch(0.58 0.09 205);
+  --primary-strong: oklch(0.42 0.08 210);
+  --primary-soft: oklch(0.96 0.02 205);
+
+  /* Accent CTA — verde salud (solo para botones primarios del landing) */
+  --accent-cta: oklch(0.62 0.13 162);
+  --accent-cta-strong: oklch(0.5 0.12 162);
+  --accent-cta-soft: oklch(0.95 0.035 160);
+
+  /* Warm — beige cálido tenue (toques domiciliarios) */
+  --warm: oklch(0.94 0.025 75);
+  --warm-strong: oklch(0.84 0.055 70);
+
+  /* Legacy aliases (para no romper clases existentes en dashboards) */
+  --accent: var(--primary);
+  --accent-strong: var(--primary-strong);
+  --accent-soft: var(--primary-soft);
+  --sage: oklch(0.65 0.06 175);
+  --sage-soft: oklch(0.94 0.022 178);
+
+  /* Feedback states */
+  --warning: oklch(0.72 0.12 78);
+  --warning-soft: oklch(0.955 0.03 84);
+  --danger: oklch(0.58 0.17 28);
+  --danger-soft: oklch(0.95 0.035 28);
+  --success: oklch(0.64 0.14 162);
+  --success-soft: oklch(0.94 0.04 160);
+
+  --shadow-color: color-mix(in oklab, var(--primary-strong) 22%, transparent);
 }
 
 @theme inline {
@@ -30,17 +54,31 @@
   --color-border-strong: var(--border-strong);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
+
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+
+  --color-accent-cta: var(--accent-cta);
+  --color-accent-cta-strong: var(--accent-cta-strong);
+  --color-accent-cta-soft: var(--accent-cta-soft);
+
+  --color-warm: var(--warm);
+  --color-warm-strong: var(--warm-strong);
+
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-soft: var(--accent-soft);
   --color-sage: var(--sage);
   --color-sage-soft: var(--sage-soft);
+
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
   --color-success-soft: var(--success-soft);
+
   --font-sans: var(--font-source-sans);
   --font-display: var(--font-source-serif);
 }
@@ -56,14 +94,12 @@ html {
 body {
   background-color: var(--canvas);
   background-image:
-    radial-gradient(circle at 14% 18%, color-mix(in oklab, white 88%, var(--accent-soft)) 0 2px, transparent 2.4px),
-    radial-gradient(circle at 78% 12%, color-mix(in oklab, white 92%, var(--accent-soft)) 0 1.8px, transparent 2.2px),
-    radial-gradient(circle at 24% 74%, color-mix(in oklab, white 90%, var(--surface)) 0 1.5px, transparent 2px),
-    linear-gradient(180deg, color-mix(in oklab, white 56%, var(--accent-soft)) 0%, transparent 32%),
-    linear-gradient(135deg, color-mix(in oklab, var(--accent-soft) 58%, white) 0%, var(--canvas) 42%, color-mix(in oklab, white 82%, var(--surface)) 100%);
-  background-size: 220px 220px, 280px 280px, 320px 320px, 100% 100%, 100% 100%;
+    radial-gradient(1200px 600px at 100% -10%, color-mix(in oklab, var(--primary-soft) 70%, transparent) 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 10%, color-mix(in oklab, var(--warm) 55%, transparent) 0%, transparent 55%),
+    linear-gradient(180deg, color-mix(in oklab, var(--warm) 22%, white) 0%, var(--canvas) 45%);
+  background-attachment: fixed;
   color: var(--ink);
-  font-family: var(--font-sans), sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
   min-height: 100vh;
   overflow-x: hidden;
 }
@@ -73,7 +109,7 @@ a {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--accent) 22%, white);
+  background: color-mix(in oklab, var(--primary) 22%, white);
 }
 
 details > summary {
@@ -106,4 +142,14 @@ details > summary::-webkit-details-marker {
 
 .app-shell {
   min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

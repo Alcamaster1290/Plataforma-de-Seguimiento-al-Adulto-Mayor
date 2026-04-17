@@ -95,8 +95,8 @@ export function PatientChatPanel({ profile }: { profile: PatientProfileView }) {
                 key={i}
                 className={`rounded-xl px-3 py-2 text-sm leading-6 whitespace-pre-wrap ${
                   msg.role === "user"
-                    ? "ml-8 bg-ink text-white"
-                    : "mr-8 bg-accent-soft text-ink"
+                    ? "ml-8 bg-primary text-white"
+                    : "mr-8 bg-primary-soft text-ink"
                 }`}
               >
                 {msg.content ||
