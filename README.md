@@ -150,18 +150,26 @@ Para WhatsApp server-side:
 Endpoint disponible:
 
 - `POST /api/whatsapp/send-template`
+- `GET /api/whatsapp/template-status`
 
 Reglas:
 
 - Requiere `Authorization: Bearer <INTERNAL_API_KEY>`.
 - No acepta templates arbitrarios.
 - Usa `WHATSAPP_PHONE_NUMBER_ID` para envio y deja validado `WHATSAPP_BUSINESS_ACCOUNT_ID` para administracion futura, templates y webhooks.
+- Antes de enviar, consulta el inventario de templates del WABA en Meta y falla cerrado si el contrato no coincide.
 - Solo permite:
   - `confirmation_attention`
   - `visit_reminder`
   - `post_follow_up`
+- El flujo del medico usa un contrato fijo:
+  - `WHATSAPP_TEMPLATE_POST_FOLLOW_UP=post_follow_up`
+  - `WHATSAPP_TEMPLATE_LANGUAGE=es_PE`
+  - el template debe estar `APPROVED`
+  - no debe exigir variables, header ni botones
 - El token y el `phone number id` nunca salen al cliente.
 - Cada envio queda persistido en `whatsapp_messages` con payload, respuesta del proveedor, estado y campos de auditoria.
+- Si Meta no tiene un match exacto aprobado, el backend devuelve `409 WHATSAPP_TEMPLATE_MISCONFIGURED` con candidatos resumidos y tambien deja el fallo auditado en base de datos.
 
 Ejemplo manual:
 
@@ -180,6 +188,15 @@ curl -X POST http://localhost:3000/api/whatsapp/send-template \
 ```
 
 No se dispara automaticamente desde la UI en esta fase. El trigger queda manual y controlado.
+
+Diagnostico interno:
+
+```bash
+curl http://localhost:3000/api/whatsapp/template-status \
+  -H "Authorization: Bearer TU_INTERNAL_API_KEY"
+```
+
+Ese endpoint devuelve el nombre e idioma configurados, el WABA y phone number activos, si existe un match aprobado y los candidatos encontrados en Meta para depurar desalineaciones de template.
 
 ## Constraints duras incorporadas
 

@@ -30,6 +30,10 @@ export function conflict(message: string, details?: unknown) {
   return new AppError(409, message, "CONFLICT", details);
 }
 
+export function whatsappTemplateMisconfigured(message: string, details?: unknown) {
+  return new AppError(409, message, "WHATSAPP_TEMPLATE_MISCONFIGURED", details);
+}
+
 export function internalError(message = "Ocurrio un error interno.") {
   return new AppError(500, message, "INTERNAL_ERROR");
 }

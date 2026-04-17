@@ -136,9 +136,9 @@ export function requireInternalApiKey() {
 export function requireWhatsappConfig() {
   const env = getServerEnv();
 
-  if (!env.whatsappAccessToken || !env.whatsappPhoneNumberId) {
+  if (!env.whatsappAccessToken || !env.whatsappPhoneNumberId || !env.whatsappBusinessAccountId) {
     throw new Error(
-      "WHATSAPP_ACCESS_TOKEN y WHATSAPP_PHONE_NUMBER_ID deben configurarse en el servidor.",
+      "WHATSAPP_ACCESS_TOKEN, WHATSAPP_PHONE_NUMBER_ID y WHATSAPP_BUSINESS_ACCOUNT_ID deben configurarse en el servidor.",
     );
   }
 
