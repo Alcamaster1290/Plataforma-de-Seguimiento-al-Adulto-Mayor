@@ -6,6 +6,7 @@
     "dev": "next dev",
     "postinstall": "prisma generate",
     "build": "next build",
+    "build:landing": "node scripts/build-static-landing.mjs",
     "start": "next start",
     "lint": "eslint",
     "db:up": "docker compose --env-file .env.local up -d postgres",

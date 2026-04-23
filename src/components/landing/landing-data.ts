@@ -17,6 +17,15 @@ export function whatsappLink(
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
+/**
+ * URL del demo. En el build est\u00e1tico para GitHub Pages se define
+ * NEXT_PUBLIC_DEMO_URL hacia el deploy de Vercel. En desarrollo y en
+ * Vercel (donde el demo vive en el mismo host) cae a la ruta interna
+ * `/acceso`.
+ */
+export const DEMO_URL = process.env.NEXT_PUBLIC_DEMO_URL ?? "/acceso";
+export const DEMO_IS_EXTERNAL = /^https?:\/\//i.test(DEMO_URL);
+
 export type ServiceItem = {
   key: string;
   title: string;
@@ -204,7 +213,7 @@ export const FOOTER_LINKS: LinkGroup[] = [
       { label: "Cómo funciona", href: "#como-funciona" },
       { label: "Testimonios", href: "#testimonios" },
       { label: "Preguntas frecuentes", href: "#preguntas" },
-      { label: "Acceso profesional", href: "/acceso" },
+      { label: "Prueba el demo", href: DEMO_URL },
     ],
   },
 ];

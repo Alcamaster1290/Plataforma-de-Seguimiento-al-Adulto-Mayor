@@ -1,0 +1,71 @@
+name: Deploy landing to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/app/page.tsx"
+      - "src/app/layout.tsx"
+      - "src/app/globals.css"
+      - "src/components/landing/**"
+      - "src/components/ui/**"
+      - "src/lib/utils/**"
+      - "next.config.ts"
+      - "package.json"
+      - "package-lock.json"
+      - "scripts/build-static-landing.mjs"
+      - ".github/workflows/deploy-landing.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          # prisma generate corre en postinstall pero no necesitamos DB en el build est\u00e1tico
+          PRISMA_SKIP_POSTINSTALL_GENERATE: "false"
+
+      - name: Build static landing
+        run: npm run build:landing
+        env:
+          NEXT_PUBLIC_DEMO_URL: ${{ vars.DEMO_URL || 'https://sis-sam.vercel.app' }}
+          GITHUB_PAGES_BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

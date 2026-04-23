@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { buttonStyles } from "@/components/ui/primitives";
 import { cn } from "@/lib/utils/cn";
 import { CloseIcon, MenuIcon, PhoneIcon } from "./icons";
-import { LANDING_CONTACT, NAV_ITEMS } from "./landing-data";
+import { DEMO_IS_EXTERNAL, DEMO_URL, LANDING_CONTACT, NAV_ITEMS } from "./landing-data";
 
 export function LandingNavbar() {
   const [open, setOpen] = useState(false);
@@ -59,12 +59,23 @@ export function LandingNavbar() {
             <PhoneIcon className="size-4" />
             {LANDING_CONTACT.phoneDisplay}
           </a>
-          <Link
-            href="/acceso"
-            className={cn(buttonStyles({ tone: "primary", size: "sm" }), "min-h-10 px-4")}
-          >
-            Acceso profesional
-          </Link>
+          {DEMO_IS_EXTERNAL ? (
+            <a
+              href={DEMO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(buttonStyles({ tone: "primary", size: "sm" }), "min-h-10 px-4")}
+            >
+              Prueba el demo
+            </a>
+          ) : (
+            <Link
+              href={DEMO_URL}
+              className={cn(buttonStyles({ tone: "primary", size: "sm" }), "min-h-10 px-4")}
+            >
+              Prueba el demo
+            </Link>
+          )}
         </div>
 
         <button
@@ -100,13 +111,25 @@ export function LandingNavbar() {
               <PhoneIcon className="size-4 text-primary" />
               {LANDING_CONTACT.phoneDisplay}
             </a>
-            <Link
-              href="/acceso"
-              onClick={() => setOpen(false)}
-              className={cn(buttonStyles({ tone: "primary", fullWidth: true }))}
-            >
-              Acceso profesional
-            </Link>
+            {DEMO_IS_EXTERNAL ? (
+              <a
+                href={DEMO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setOpen(false)}
+                className={cn(buttonStyles({ tone: "primary", fullWidth: true }))}
+              >
+                Prueba el demo
+              </a>
+            ) : (
+              <Link
+                href={DEMO_URL}
+                onClick={() => setOpen(false)}
+                className={cn(buttonStyles({ tone: "primary", fullWidth: true }))}
+              >
+                Prueba el demo
+              </Link>
+            )}
           </div>
         </div>
       ) : null}

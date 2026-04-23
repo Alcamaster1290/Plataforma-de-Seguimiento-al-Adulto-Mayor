@@ -38,16 +38,29 @@ export function LandingFooter() {
               {group.title}
             </p>
             <ul className="space-y-2">
-              {group.links.map((link) => (
-                <li key={link.label}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-white/80 transition hover:text-white"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
+              {group.links.map((link) => {
+                const isExternal = /^https?:\/\//i.test(link.href);
+                const className =
+                  "text-sm text-white/80 transition hover:text-white";
+                return (
+                  <li key={link.label}>
+                    {isExternal ? (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={className}
+                      >
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link href={link.href} className={className}>
+                        {link.label}
+                      </Link>
+                    )}
+                  </li>
+                );
+              })}
             </ul>
           </div>
         ))}
