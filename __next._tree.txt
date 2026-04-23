@@ -1,0 +1,6 @@
+:HL["/Plataforma-de-Seguimiento-al-Adulto-Mayor/_next/static/chunks/07.3~k4mm2fct.css","style"]
+:HL["/Plataforma-de-Seguimiento-al-Adulto-Mayor/_next/static/media/05ce0245cbf07d46-s.p.0n1h9.0sfuk_r.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Plataforma-de-Seguimiento-al-Adulto-Mayor/_next/static/media/400bf8aa837fcb7e-s.p.0end3qt1tw3rz.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Plataforma-de-Seguimiento-al-Adulto-Mayor/_next/static/media/dc6d2a64e9dbf3bc-s.p.11~i--ovv74c_.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/Plataforma-de-Seguimiento-al-Adulto-Mayor/_next/static/media/f7aa21714c1c53f8-s.p.0bhxxck2.9j91.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+0:{"tree":{"name":"","param":null,"prefetchHints":16,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":0,"slots":null}}},"staleTime":300,"buildId":"DfBS9vNzWLSn9EpRwpw-5"}
